@@ -1,0 +1,250 @@
+{
+  "delta": 10.1,
+  "threshold": 201.9999999999998,
+  "VI_star": 5.963200306078418,
+  "points": [
+    {
+      "lambda": 0.0,
+      "V": 10.19396372245275,
+      "Cviol": 7.091321646572437,
+      "excluded_freq": 0.0,
+      "excluded_states": 289
+    },
+    {
+      "lambda": 0.01,
+      "V": 10.19393337588922,
+      "Cviol": 7.085423681241194,
+      "excluded_freq": 0.0,
+      "excluded_states": 282
+    },
+    {
+      "lambda": 0.013929945512225449,
+      "V": 10.193929940823066,
+      "Cviol": 7.085106472615587,
+      "excluded_freq": 0.0,
+      "excluded_states": 282
+    },
+    {
+      "lambda": 0.01940433819735698,
+      "V": 10.193929940823068,
+      "Cviol": 7.085106472615587,
+      "excluded_freq": 0.0,
+      "excluded_states": 281
+    },
+    {
+      "lambda": 0.02703013737899777,
+      "V": 10.193906475217418,
+      "Cviol": 7.08406202345302,
+      "excluded_freq": 0.0,
+      "excluded_states": 272
+    },
+    {
+      "lambda": 0.037652834087740714,
+      "V": 10.193825835784011,
+      "Cviol": 7.081370169086193,
+      "excluded_freq": 0.0,
+      "excluded_states": 271
+    },
+    {
+      "lambda": 0.052450192722309316,
+      "V": 10.18326698552255,
+      "Cviol": 6.852133270264066,
+      "excluded_freq": 0.0,
+      "excluded_states": 278
+    },
+    {
+      "lambda": 0.07306283267274925,
+      "V": 10.167256354549373,
+      "Cviol": 6.612856476138337,
+      "excluded_freq": 0.0,
+      "excluded_states": 268
+    },
+    {
+      "lambda": 0.10177612781002418,
+      "V": 10.1514140936162,
+      "Cviol": 6.42430576762248,
+      "excluded_freq": 0.0,
+      "excluded_states": 260
+    },
+    {
+      "lambda": 0.14177359148389299,
+      "V": 10.149654028574655,
+      "Cviol": 6.408301412543869,
+      "excluded_freq": 0.0,
+      "excluded_states": 262
+    },
+    {
+      "lambda": 0.19748984044431392,
+      "V": 10.131937811396577,
+      "Cviol": 6.30690497829335,
+      "excluded_freq": 0.0,
+      "excluded_states": 254
+    },
+    {
+      "lambda": 0.2751022716607389,
+      "V": 10.098669520022062,
+      "Cviol": 6.16263549633861,
+      "excluded_freq": 0.0,
+      "excluded_states": 239
+    },
+    {
+      "lambda": 0.3832159654523536,
+      "V": 9.903861954365308,
+      "Cviol": 5.6013308804051585,
+      "excluded_freq": 0.0,
+      "excluded_states": 197
+    },
+    {
+      "lambda": 0.5338177518166155,
+      "V": 9.321195886038431,
+      "Cviol": 4.321773481653918,
+      "excluded_freq": 0.0,
+      "excluded_states": 131
+    },
+    {
+      "lambda": 0.7436052196264138,
+      "V": 7.8744929953227825,
+      "Cviol": 1.9719349209813517,
+      "excluded_freq": 0.0,
+      "excluded_states": 51
+    },
+    {
+      "lambda": 1.0358380192002377,
+      "V": 6.727932332143026,
+      "Cviol": 0.6745265443521373,
+      "excluded_freq": 0.0,
+      "excluded_states": 16
+    },
+    {
+      "lambda": 1.4429167166950847,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 2.0099751242241775,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 2.799884396137137,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 3.900223707872057,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 5.43299037361476,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 7.568125987289899,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 10.54235826326057,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 14.685447617757946,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 20.45674851380092,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 28.496139215454573,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 39.69496665800727,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 55.294872265564706,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 77.02545577647825,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 107.29604020206719,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 149.46279936923486,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 208.20086513181235,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 290.0226706884348,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    },
+    {
+      "lambda": 403.9999999999998,
+      "V": 5.9632003060831735,
+      "Cviol": 0.0,
+      "excluded_freq": 0.0,
+      "excluded_states": 0
+    }
+  ],
+  "lambda_first_zero": 1.4429167166950847,
+  "lambda_first_global": 1.4429167166950847,
+  "lambda_critical": 1.2586143388852857,
+  "excluded_states_below": 1,
+  "excluded_states_above": 0
+}

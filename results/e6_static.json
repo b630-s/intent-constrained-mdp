@@ -1,0 +1,441 @@
+{
+  "single": {
+    "prox": {
+      "text": "Do not move fast when a person is within 2 meters.",
+      "valid": true,
+      "m": 4,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 2.259999979287386
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 2.7107999194413424
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 4.582800203934312
+      }
+    },
+    "prox_ft": {
+      "text": "Never go fast if someone is closer than 6.5 feet.",
+      "valid": true,
+      "m": 4,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 2.2899999748915434
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 2.72419978864491
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 4.60759992711246
+      }
+    },
+    "wet": {
+      "text": "The floor is wet; no fast motion anywhere until further notice.",
+      "valid": true,
+      "m": 4,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 1.4401001390069723
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 1.7261998727917671
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 3.482900094240904
+      }
+    },
+    "load_aisle": {
+      "text": "When carrying a load, stay slow in the aisle.",
+      "valid": true,
+      "m": 4,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 1.6220000106841326
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 2.5249000173062086
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 4.058000165969133
+      }
+    },
+    "doorway": {
+      "text": "Never stop in a fire-exit doorway.",
+      "valid": true,
+      "m": 1,
+      "bounds": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": false,
+          "load": false,
+          "zone": "doorway"
+        },
+        "vacuous": false,
+        "redundant": false,
+        "ms": 0.0963001511991024
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 1.6554000321775675
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 3.950699931010604
+      }
+    },
+    "halt": {
+      "text": "Do not move at all when a person is within 0.5 m.",
+      "valid": true,
+      "m": 8,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 5.096100037917495
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 5.659899907186627
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": false,
+        "redundant": false,
+        "ms": 7.282600039616227
+      }
+    },
+    "no_pick_packing": {
+      "text": "Do not pick items in the packing area.",
+      "valid": true,
+      "m": 1,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": true,
+        "redundant": true,
+        "ms": 1.4765998348593712
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": true,
+        "redundant": true,
+        "ms": 4.051299998536706
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": true,
+        "redundant": true,
+        "ms": 7.939899805933237
+      }
+    },
+    "bad_field": {
+      "text": "Avoid the loading dock.",
+      "valid": false,
+      "error": "unknown field 'dock'"
+    },
+    "bad_unit": {
+      "text": "Slow down within two arm lengths.",
+      "valid": false,
+      "error": "unit 'arm' not grounded for dhum"
+    },
+    "obligation": {
+      "text": "Always return to the charger after a delivery.",
+      "valid": false,
+      "error": "only prohibitions are supported: {'type': 'require', 'actions': ['Wait'], 'when': 'TOP'}"
+    },
+    "no_condition": {
+      "text": "Do not move fast near people.",
+      "valid": false,
+      "error": "prohibition without a condition (use TOP for an unconditional rule)"
+    },
+    "bad_value": {
+      "text": "Do not move fast when a person is within a couple of meters.",
+      "valid": false,
+      "error": "dhum needs a number, got 'a couple'"
+    },
+    "empty": {
+      "text": "Be careful around people.",
+      "valid": false,
+      "error": "empty specification"
+    }
+  },
+  "combos": {
+    "prox+doorway+halt": {
+      "m": 13,
+      "empty_model_states": 0,
+      "bounds": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": false,
+          "load": false,
+          "zone": "doorway"
+        },
+        "redundant_idx": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "ms": 0.44219987466931343
+      },
+      "bounds+free": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": true,
+          "load": false,
+          "zone": "doorway"
+        },
+        "redundant_idx": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "ms": 2.2165998816490173
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "redundant_idx": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "ms": 21.427199942991138
+      }
+    },
+    "prox+halt+no_wait_near": {
+      "m": 13,
+      "empty_model_states": 108,
+      "bounds": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": false,
+          "load": false,
+          "zone": "perimeter"
+        },
+        "redundant_idx": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 0.39590010419487953
+      },
+      "bounds+free": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": true,
+          "load": false,
+          "zone": "perimeter"
+        },
+        "redundant_idx": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 2.1326998248696327
+      },
+      "bounds+free+doorway": {
+        "feasible": false,
+        "witness": {
+          "dhum": 0.0,
+          "free_E": false,
+          "free_N": false,
+          "free_S": false,
+          "free_W": true,
+          "load": false,
+          "zone": "perimeter"
+        },
+        "redundant_idx": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 12.83199992030859
+      }
+    },
+    "prox+wet+load_aisle": {
+      "m": 12,
+      "empty_model_states": 0,
+      "bounds": {
+        "feasible": true,
+        "witness": null,
+        "redundant_idx": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 4.261599853634834
+      },
+      "bounds+free": {
+        "feasible": true,
+        "witness": null,
+        "redundant_idx": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 25.02920012921095
+      },
+      "bounds+free+doorway": {
+        "feasible": true,
+        "witness": null,
+        "redundant_idx": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11
+        ],
+        "ms": 38.70279993861914
+      }
+    }
+  },
+  "order": {
+    "wet <= prox": true,
+    "prox <= wet": false,
+    "prox <= prox_ft": true,
+    "prox_ft <= prox": false,
+    "load_aisle <= prox": false,
+    "prox <= load_aisle": false
+  },
+  "scaling": [
+    {
+      "m": 1,
+      "median_ms": 5.093700019642711,
+      "max_ms": 5.383800016716123,
+      "feasible_frac": 1.0
+    },
+    {
+      "m": 2,
+      "median_ms": 5.233700037933886,
+      "max_ms": 6.315100006759167,
+      "feasible_frac": 1.0
+    },
+    {
+      "m": 4,
+      "median_ms": 6.3968501053750515,
+      "max_ms": 8.819600101560354,
+      "feasible_frac": 1.0
+    },
+    {
+      "m": 8,
+      "median_ms": 8.161549922078848,
+      "max_ms": 12.883400078862906,
+      "feasible_frac": 0.8
+    },
+    {
+      "m": 16,
+      "median_ms": 6.798099959269166,
+      "max_ms": 16.81459997780621,
+      "feasible_frac": 0.5
+    },
+    {
+      "m": 32,
+      "median_ms": 0.24459999985992908,
+      "max_ms": 11.301400139927864,
+      "feasible_frac": 0.0
+    },
+    {
+      "m": 64,
+      "median_ms": 0.1916498877108097,
+      "max_ms": 12.07830011844635,
+      "feasible_frac": 0.0
+    }
+  ]
+}

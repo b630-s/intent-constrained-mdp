@@ -1,0 +1,10 @@
+{
+  "python": "3.12.3",
+  "numpy": "2.2.6",
+  "scipy": "1.14.1",
+  "matplotlib": "3.9.1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "source_revision": "5abb43c77b66a640d3e4d72048bb350ac32c3e10",
+  "source_uncommitted_changes": false
+}
