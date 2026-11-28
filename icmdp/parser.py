@@ -117,3 +117,17 @@ def call_claude(client, ctx: Context, instruction: str, model: str, effort: str 
     text = "".join(b.text for b in resp.content if b.type == "text")
     return {"text": text, "stop_reason": resp.stop_reason, "served_by": resp.model,
             "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
+
+
+def call_openai(client, ctx: Context, instruction: str, model: str, effort: str = "medium"):
+    """One parser call through the OpenAI Responses API, with the same prompt."""
+    resp = client.responses.create(
+        model=model,
+        instructions=system_prompt(ctx),
+        input=f"Instruction: {instruction}",
+        reasoning={"effort": effort},
+    )
+    usage = resp.usage
+    return {"text": resp.output_text, "stop_reason": resp.status, "served_by": resp.model,
+            "input_tokens": getattr(usage, "input_tokens", None),
+            "output_tokens": getattr(usage, "output_tokens", None)}
