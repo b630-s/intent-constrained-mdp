@@ -8,3 +8,4 @@ venv/
 # local secrets
 .env
 .env.*
+!.env.example
