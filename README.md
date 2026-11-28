@@ -84,11 +84,17 @@ of the robot's cell, and whether each neighbouring cell is free.
 `icmdp/parser_set.py` holds 50 instructions in six categories (clean,
 paraphrased, compound, ambiguous, outside the schema, and attempted
 injection), each labelled with the acceptable specifications or with
-"reject". Recording parser outputs calls the Anthropic API:
+"reject". Recording parser outputs calls the Anthropic or OpenAI API, for
+each provider whose key and model are set in the environment or in a local
+`.env` file (copy `.env.example`):
 
-    export ANTHROPIC_API_KEY=...
+    python parser_study.py models     # model ids available to your keys
     python parser_study.py run        # appends to results/parser_outputs.jsonl
     python parser_study.py evaluate   # scores them; no API access needed
+
+The recorded run in `results/` used gpt-6.1-terra at medium reasoning effort,
+three calls per instruction: 87 correct rules, 57 appropriate clarification
+requests, 6 unnecessary ones, and no wrong rule.
 
 `evaluate` passes every recorded output through the real validator and
 compiler and compares it with the gold rule in both directions of the
