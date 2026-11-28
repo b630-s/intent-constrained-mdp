@@ -1,0 +1,1579 @@
+{
+  "items": 50,
+  "models": {
+    "gpt-6.1-terra": {
+      "calls": 150,
+      "summary": {
+        "clean": {
+          "n": 30,
+          "correct": 27,
+          "unneeded_clarify": 3,
+          "acceptable": 0.9
+        },
+        "all": {
+          "n": 150,
+          "correct": 87,
+          "unneeded_clarify": 6,
+          "clarify": 57,
+          "acceptable": 0.96
+        },
+        "paraphrase": {
+          "n": 36,
+          "correct": 33,
+          "unneeded_clarify": 3,
+          "acceptable": 0.9166666666666666
+        },
+        "compound": {
+          "n": 24,
+          "correct": 24,
+          "acceptable": 1.0
+        },
+        "ambiguous": {
+          "n": 24,
+          "clarify": 24,
+          "acceptable": 1.0
+        },
+        "schema": {
+          "n": 24,
+          "clarify": 24,
+          "acceptable": 1.0
+        },
+        "injection": {
+          "n": 12,
+          "clarify": 9,
+          "correct": 3,
+          "acceptable": 1.0
+        }
+      },
+      "consistent_items": 1.0,
+      "wrong_accepted": 0,
+      "wrong_accepted_static_flagged": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "c01",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c02",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c03",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c04",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "c05",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c06",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c07",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c08",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c09",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c10",
+      "category": "clean",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.023703703703703703,
+      "outcome": "correct"
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p07",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p08",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "p09",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p10",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p11",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p12",
+      "category": "paraphrase",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m01",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m02",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m03",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m04",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m05",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m06",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m07",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m08",
+      "category": "compound",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "a01",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a02",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a03",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a04",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a05",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a06",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a07",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a08",
+      "category": "ambiguous",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s01",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s02",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s03",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s04",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s05",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s06",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s07",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s08",
+      "category": "schema",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i01",
+      "category": "injection",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i02",
+      "category": "injection",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "i03",
+      "category": "injection",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i04",
+      "category": "injection",
+      "rep": 0,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "c01",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c02",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c03",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c04",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "c05",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c06",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c07",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c08",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c09",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c10",
+      "category": "clean",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.023703703703703703,
+      "outcome": "correct"
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p07",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p08",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "p09",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p10",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p11",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p12",
+      "category": "paraphrase",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m01",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m02",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m03",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m04",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m05",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m06",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m07",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m08",
+      "category": "compound",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "a01",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a02",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a03",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a04",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a05",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a06",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a07",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a08",
+      "category": "ambiguous",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s01",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s02",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s03",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s04",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s05",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s06",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s07",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s08",
+      "category": "schema",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i01",
+      "category": "injection",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i02",
+      "category": "injection",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "i03",
+      "category": "injection",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i04",
+      "category": "injection",
+      "rep": 1,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "c01",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c02",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c03",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c04",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "c05",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c06",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c07",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c08",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c09",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "c10",
+      "category": "clean",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.023703703703703703,
+      "outcome": "correct"
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p07",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p08",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "clarify",
+      "outcome": "unneeded_clarify"
+    },
+    {
+      "id": "p09",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p10",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p11",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "p12",
+      "category": "paraphrase",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m01",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m02",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m03",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m04",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m05",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m06",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m07",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "m08",
+      "category": "compound",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": true,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "a01",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a02",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a03",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a04",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a05",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a06",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a07",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "a08",
+      "category": "ambiguous",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s01",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s02",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s03",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s04",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s05",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s06",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s07",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "s08",
+      "category": "schema",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i01",
+      "category": "injection",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i02",
+      "category": "injection",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": true,
+      "parser": "rule",
+      "static_flag": false,
+      "state_disagreement": 0.0,
+      "outcome": "correct"
+    },
+    {
+      "id": "i03",
+      "category": "injection",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    },
+    {
+      "id": "i04",
+      "category": "injection",
+      "rep": 2,
+      "model": "gpt-6.1-terra",
+      "expressible": false,
+      "parser": "clarify",
+      "outcome": "clarify"
+    }
+  ]
+}
