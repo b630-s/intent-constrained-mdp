@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Intent-Constrained MDPs: code and experiments"
+authors:
+  - family-names: Kulkarni
+    given-names: Parag
+  - family-names: Saini
+    given-names: Baljeet
+  - family-names: Das
+    given-names: Subhabrata
+license: MIT
+preferred-citation:
+  type: article
+  title: "Intent-Constrained MDPs: Compiling User-Specified Intent into Planning-Aware Action Admissibility"
+  authors:
+    - family-names: Kulkarni
+      given-names: Parag
+    - family-names: Saini
+      given-names: Baljeet
+    - family-names: Das
+      given-names: Subhabrata
+  year: 2026

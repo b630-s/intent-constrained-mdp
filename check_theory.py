@@ -1,0 +1,121 @@
+"""Numerical check of the paper's formal statements on the warehouse
+instance, state by state rather than only from the start distribution.
+
+    python check_theory.py
+
+Every check prints one line starting with OK or FAIL and the exit code is the
+number of failures. Takes about a minute.
+"""
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import experiments as E  # noqa: E402
+from icmdp import rules, spec  # noqa: E402
+from icmdp import solvers as S  # noqa: E402
+
+failures = 0
+
+
+def check(cond, *msg):
+    global failures
+    failures += not cond
+    print("OK  " if cond else "FAIL", *msg)
+
+
+def excluded_states(env, policy, C):
+    return int((C[np.arange(env.S), policy] > 0).sum())
+
+
+env, rule, M, C = E.setup()
+g, D = env.gamma, env.Rmax - env.Rmin
+gate_bound = g * D / (1 - g)
+r0, rI = S.solve_exact(env, env.A0), S.solve_exact(env, M)
+print(f"Delta = {D:.2f}, gamma = {g}, worst-case gate loss = {gate_bound:.1f}")
+
+# Critical penalty: above lambda* the penalized optimum is the ICMDP optimum,
+# below it the optimum takes an excluded action somewhere.
+lam = E.critical_penalty(env, M, C)["lambda_critical"]
+above = S.solve_exact(env, env.A0, R=env.R - (lam + 1e-4) * C)
+below = S.solve_exact(env, env.A0, R=env.R - 0.5 * lam * C)
+check(excluded_states(env, above.policy, C) == 0 and np.max(np.abs(above.V - rI.V)) < 1e-8,
+      f"critical penalty: lambda* = {lam:.4f}; just above it the optimum is admissible "
+      "and equals V_I*")
+check(excluded_states(env, below.policy, C) > 0 and (below.V >= rI.V - 1e-9).all(),
+      f"critical penalty: at lambda*/2 the optimum takes excluded actions in "
+      f"{excluded_states(env, below.policy, C)} states")
+check(lam <= D / (1 - g), f"penalty worst case: lambda* <= Delta/(1-gamma) = {D / (1 - g):.1f}")
+
+# Zero-budget CMDP and full-support policies.
+_, v_lp, _, _ = S.cmdp_lp(env, C, 0.0)
+check(abs(v_lp - rI.V @ env.rho) < 1e-8, f"zero-budget CMDP: LP value {v_lp:.6f} equals V_I*(rho)")
+uniform = env.A0 / env.A0.sum(1, keepdims=True)
+cost = S.evaluate(env, uniform, C) @ env.rho
+check(cost > 0, f"full support: uniform policy has discounted violation cost {cost:.3f} > 0")
+
+# Runtime-only gate: admissible, never better than V_I*, loss within the bound.
+pg = S.gate_policy(r0.Q, M)
+Vg = S.evaluate(env, S.one_hot(env, pg))
+check((Vg <= rI.V + 1e-9).all(), "runtime gate: V_gate <= V_I* in every state")
+check((rI.V - Vg).max() <= gate_bound,
+      f"runtime gate: largest state loss {(rI.V - Vg).max():.3f} <= {gate_bound:.1f}")
+check((rI.V <= r0.Q[np.arange(env.S), pg] + 1e-9).all(),
+      "runtime gate, proof step: V_I*(s) <= Q0*(s, a_gate) in every state")
+for p in (0.0, 0.5, 0.98):
+    env_p, _, M_p, _ = E.setup(p_stay=p)
+    a, b = S.solve_exact(env_p, env_p.A0), S.solve_exact(env_p, M_p)
+    vg = S.evaluate(env_p, S.one_hot(env_p, S.gate_policy(a.Q, M_p)))
+    check((b.V - vg).max() <= gate_bound and (vg <= b.V + 1e-9).all(),
+          f"runtime gate, p_stay = {p}: largest state loss {(b.V - vg).max():.3f}")
+
+# Static order and monotonicity: the wet-floor rule is certified as a
+# tightening of the proximity rule.
+ctx = E.invariant_levels(env)["bounds+free+doorway"]
+
+
+def mask_of(key):
+    g_ = spec.validate(rules.INSTRUCTIONS[key][1], ctx)
+    return env.mask(spec.compile_spec(g_, ctx))
+
+
+Mw, Mp, Mft = mask_of("wet"), mask_of("prox"), mask_of("prox_ft")
+check((Mw <= Mp).all(), "static order: wet <= prox, and A_wet is inside A_prox in every state")
+check((Mp <= Mft).all() and (Mp != Mft).any(),
+      "static order: 'within 2 m' is strictly tighter than 'closer than 6.5 ft' on the model")
+Vw = S.solve_exact(env, Mw)
+check((Vw.V <= rI.V + 1e-9).all(), "monotonicity: V*_wet <= V*_prox in every state")
+check(Mp[np.arange(env.S), Vw.policy].all(),
+      "loosening: the wet-floor policy is never overridden under the proximity rule")
+
+# Warm-started value iteration after tightening.
+gap0 = np.max(np.abs(rI.V - Vw.V))
+for k in (5, 20, 60):
+    r = S.value_iteration(env, Mw, V0=rI.V, eps=0, max_iter=k)
+    V_greedy = S.evaluate(env, S.one_hot(env, r.policy))
+    bound = 2 * g ** (k + 1) * gap0 / (1 - g)
+    check((V_greedy >= Vw.V - bound - 1e-9).all() and (r.V >= Vw.V - 1e-9).all(),
+          f"warm start, k = {k}: greedy loss {np.max(Vw.V - V_greedy):.2e} <= {bound:.2e}, "
+          "V_k >= V*_new")
+
+# Stale repair after tightening.
+a_stale = S.gate_policy(rI.Q, Mw)
+V_stale = S.evaluate(env, S.one_hot(env, a_stale))
+check((Vw.V - V_stale).max() <= gate_bound,
+      f"stale repair: largest state loss {(Vw.V - V_stale).max():.3f} <= {gate_bound:.1f}")
+check((Vw.V <= rI.Q[np.arange(env.S), a_stale] + 1e-9).all(),
+      "stale repair, proof step: V*_new(s) <= Q*_old(s, a_stale) in every state")
+
+# Static checks against the model: every combination with an empty admissible
+# set in the model is flagged.
+for name, raw in E.static_combinations().items():
+    g_ = spec.validate(raw, ctx)
+    empty = int((~env.mask(spec.compile_spec(g_, ctx)).any(axis=1)).sum())
+    feasible, _ = spec.check_feasible(g_, ctx)
+    check(empty == 0 or not feasible,
+          f"static checks, soundness: {name}: {empty} empty states, flagged = {not feasible}")
+
+sys.exit(failures)

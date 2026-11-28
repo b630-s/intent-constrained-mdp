@@ -1,0 +1,5 @@
+# versions used for the reported results (see results/environment.json)
+numpy==2.2.6
+scipy==1.14.1
+matplotlib==3.9.1
+anthropic==1.15.0  # only for `python parser_study.py run`

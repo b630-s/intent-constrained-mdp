@@ -1,0 +1,111 @@
+# Intent-Constrained MDPs: code and experiments
+
+Reference implementation and experiments for the paper *Intent-Constrained
+MDPs: Compiling User-Specified Intent into Planning-Aware Action
+Admissibility* (P. Kulkarni, B. Saini, S. Das).
+
+An operator's instruction, such as "do not move fast when a person is within
+2 m", is parsed into a typed specification, validated, and compiled into a
+rule that removes actions as a function of state. The same compiled rule is
+used by the planner, by a runtime gate on every executed action, by static
+checks before the rule is activated, and by a versioned protocol when the
+rule changes. This repository contains:
+
+- the intent language, validator, compiler, three-valued evaluation, and
+  static checks (`icmdp/spec.py`);
+- the runtime gate with its audit trace, and closed-loop rollouts with
+  perception noise (`icmdp/runtime.py`);
+- end-to-end versioned activation with an atomic rule store, a hold state,
+  and version-tagged replanning (`icmdp/activation.py`);
+- value iteration over admissible sets, exact policy evaluation, the
+  zero-budget CMDP linear program, and masked or penalized Q-learning
+  (`icmdp/solvers.py`);
+- a warehouse-robot model (`icmdp/warehouse.py`) and the instruction sets
+  used in the experiments (`icmdp/rules.py`, `icmdp/parser_set.py`);
+- an LLM parser front end (`icmdp/parser.py`);
+- the experiments, figures, and a numerical check of the paper's formal
+  statements.
+
+## Setup
+
+Python 3.10 or later.
+
+    pip install -r requirements.txt
+
+## Reproducing the results
+
+    python run_all.py            # all experiments, then the figures
+    python run_all.py e2 e9      # selected experiments, then the figures
+    python run_all.py --plots    # figures only, from results/*.json
+    python check_theory.py       # checks the formal statements, about 1 minute
+
+`run_all.py` writes `results/*.json` and `figures/*.pdf`, overwriting the
+versions in the repository; to compare, run it in a fresh clone and diff.
+A full run takes 12 to 20 minutes on a laptop CPU, most of it in E7. Every
+reported number is either exact (a finite model solved to machine
+precision) or a Monte Carlo average with a fixed seed, so reruns reproduce
+the numbers exactly; only timings depend on the machine.
+`results/environment.json` records the Python and package versions, the
+machine, and the git revision of the source that produced the results.
+The supplied results were produced with Python 3.12.3, NumPy 2.2.6,
+SciPy 1.14.1 (HiGHS), and Matplotlib 3.9.1 on an AMD Ryzen 7 7840HS under
+Windows 11.
+
+## Experiments
+
+| Id | What it measures | Output |
+|---|---|---|
+| E1 | Unconstrained, penalized, zero-budget CMDP, runtime-only gate, and ICMDP policies on the warehouse task | `e1_baselines.json` |
+| E2 | Penalty sweep and the exact critical penalty | `e2_penalty.json`, `fig_penalty.pdf` |
+| E3 | Loss of the runtime-only gate as the worker becomes more stationary | `e3_gap.json`, `fig_gap.pdf` |
+| E4 | Warm-started replanning after a tightening update | `e4_updates.json`, `fig_updates.pdf` (a) |
+| E5 | Perception noise: point-estimate gate, robust gate, robust planning | `e5_noise.json`, `fig_noise.pdf` |
+| E6 | Validation and static checks on single instructions and combinations | `e6_static.json` |
+| E7 | Masked versus penalized tabular Q-learning (five seeds) | `e7_qlearning.json`, `fig_qlearning.pdf` |
+| E8 | The main effects on six variants of the instance | `e8_sensitivity.json` |
+| E9 | End-to-end activation: a tightening while replanning is pending, rejected instructions, out-of-order planner results | `e9_lifecycle.json`, `fig_updates.pdf` (b) |
+| E10 | LLM parser accuracy behind the validator and static checks | `e10_parser.json` |
+
+## The warehouse model
+
+The floor interior is a 15 x 12 grid of 0.5 m cells. A two-cell-wide shared
+aisle connects the pick station to the packing station; two shelving blocks
+separate it from a perimeter corridor that is ten cells longer. One worker
+moves on the 18 central aisle cells and stays put with probability 0.9. A
+slow move covers one cell; a fast move covers up to three and falls one cell
+short with probability 0.1. Each step costs 0.1, a fast move another 0.1, and
+a delivery earns 10, with discount factor 0.95. The state is (robot cell,
+worker cell, load): 2700 states and 11 actions. The fields exposed to the
+intent language are the distance to the worker in meters, the load, the zone
+of the robot's cell, and whether each neighbouring cell is free.
+
+## Parser study (E10)
+
+`icmdp/parser_set.py` holds 50 instructions in six categories (clean,
+paraphrased, compound, ambiguous, outside the schema, and attempted
+injection), each labelled with the acceptable specifications or with
+"reject". Recording parser outputs calls the Anthropic API:
+
+    export ANTHROPIC_API_KEY=...
+    python parser_study.py run        # appends to results/parser_outputs.jsonl
+    python parser_study.py evaluate   # scores them; no API access needed
+
+`evaluate` passes every recorded output through the real validator and
+compiler and compares it with the gold rule in both directions of the
+restrictiveness order, so it distinguishes correct, over-restrictive,
+under-restrictive, and unrelated rules, as well as appropriate and
+unnecessary clarification requests. Model outputs vary between calls, so the
+recorded outputs, not a rerun, are what the reported numbers are computed
+from.
+
+## Scope
+
+The model is tabular and known, with one worker and an abstract action set,
+and no physical robot is involved. The results show the direction and
+mechanism of the formal statements on one hand-designed instance and its
+variants, not magnitudes in deployed systems.
+
+## License
+
+MIT; see `LICENSE`. If you use this code, please cite the paper
+(`CITATION.cff`).
