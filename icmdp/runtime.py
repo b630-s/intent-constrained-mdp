@@ -171,6 +171,10 @@ def audit_record(t, version, proposal_version, wset, adm, proposed, gate_out,
 
 def audit_compliant(log) -> bool:
     """Compliance with the compiled rule, verified from the audit trace alone:
-    every executed action lies in the admissible set the gate recorded."""
-    return all(r["executed"] is None or r["admissible"] is None
-               or r["executed"] in r["admissible"] for r in log)
+    every executed action lies in the admissible set the gate recorded.
+
+    A decision that executed an action without a recorded admissible set (no
+    gate) cannot be verified from the trace, so the check fails for it."""
+    return all(r["executed"] is None
+               or (r["admissible"] is not None and r["executed"] in r["admissible"])
+               for r in log)

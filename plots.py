@@ -31,8 +31,8 @@ def setup():
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
         "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8,
-        "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
-        "legend.fontsize": 7, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
+        "axes.labelsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8,
+        "legend.fontsize": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
         "xtick.color": MUTED, "ytick.color": MUTED, "axes.grid": True,
         "grid.color": GRID, "grid.linewidth": 0.5, "axes.spines.top": False,
         "axes.spines.right": False, "lines.linewidth": 1.4, "lines.markersize": 3.5,
@@ -76,16 +76,16 @@ def fig_penalty():
     ax.set_ylabel("disc. violations")
     ref(ax, x=d["threshold"])
     ax.text(d["threshold"] * 0.8, ax.get_ylim()[1] * 0.5, r"$\Delta/(1-\gamma)$",
-            ha="right", va="center", fontsize=7, color=MUTED)
+            ha="right", va="center", fontsize=8, color=MUTED)
     if "lambda_critical" in d:
         ax.axvline(d["lambda_critical"], color=INK, lw=0.8)
         ax.text(d["lambda_critical"] * 1.25, ax.get_ylim()[1] * 0.92, r"$\lambda_I^*$",
-                ha="left", va="top", fontsize=7, color=INK)
+                ha="left", va="top", fontsize=8, color=INK)
     panel_label(ax, "(a)")
     ax = axs[1]
     line(ax, lam, [p["V"] for p in pts], "penalty", "penalized optimum", every=3)
     ref(ax, y=d["VI_star"])
-    ax.text(lam[0], d["VI_star"] + 0.15, r"$V_I^*$", va="bottom", fontsize=7, color=MUTED)
+    ax.text(lam[0], d["VI_star"] + 0.15, r"$V_I^*$", va="bottom", fontsize=8, color=MUTED)
     ref(ax, x=d["threshold"])
     if "lambda_critical" in d:
         ax.axvline(d["lambda_critical"], color=INK, lw=0.8)
@@ -115,18 +115,18 @@ def fig_gap():
 def fig_updates():
     d = load("e4_updates")
     c = d["convergence"]["tighten"]
-    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.6), gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.9), gridspec_kw={"width_ratios": [1, 1.25]})
     ax = axs[0]
     k = np.arange(len(c["err_warm"]))
     kc = np.arange(len(c["err_cold"]))
-    line(ax, kc, c["err_cold"], "none", "cold start", every=100, markersize=3)
-    line(ax, k, c["err_warm"], "icmdp", r"warm start", every=100, markersize=3)
+    line(ax, kc, c["err_cold"], "none", "cold", every=100, markersize=3)
+    line(ax, k, c["err_warm"], "icmdp", "warm", every=100, markersize=3)
     ax.plot(k, c["bound"], color=MUTED, lw=0.8, ls=(0, (2, 2)), label="bound")
     ax.set_yscale("log")
     ax.set_xlabel("iteration $k$")
-    ax.set_ylabel(r"$\|V_k-V^*_{2}\|_\infty$")
+    ax.set_ylabel(r"$\|V_k-V^*_{I_2}\|_\infty$")
     ax.set_ylim(top=1e4)
-    ax.legend(loc="upper right", fontsize=6.5, handlelength=1.6, borderaxespad=0.2)
+    ax.legend(loc="upper right", fontsize=8, handlelength=1.6, borderaxespad=0.2)
     panel_label(ax, "(a)")
     ax = axs[1]
     life = load("e9_lifecycle")
@@ -135,8 +135,8 @@ def fig_updates():
     lo, hi = t1 - 40, t1 + L + 60
     t = np.arange(T)[lo:hi]
     ax.axvspan(t1, t1 + L, color=GRID, alpha=0.9, lw=0)
-    for arm, key, lab in (("no_gate", "none", "no gate (rule waits for replanning)"),
-                          ("gate", "icmdp", "gate (rule enforced at next decision)")):
+    for arm, key, lab in (("no_gate", "none", "no gate"),
+                          ("gate", "icmdp", "gate")):
         v = np.array(A[arm]["series"]["violation"])[lo:hi]
         ax.plot(t, v, color=STYLE[key]["color"], ls=STYLE[key]["ls"], label=lab)
     ax.axvline(t1, color=MUTED, lw=0.8, ls=(0, (2, 2)))
@@ -145,8 +145,7 @@ def fig_updates():
     ax.set_ylim(-0.02, 0.62)
     ax.set_xticks([t1, t1 + L])
     ax.set_xticklabels([r"$t_{\mathrm{r}}$", r"$t_{\mathrm{o}}$"])
-    ax.legend(loc="upper center", fontsize=6, handlelength=1.6, ncol=1,
-              bbox_to_anchor=(0.5, 1.04))
+    ax.legend(loc="upper right", fontsize=8, handlelength=1.6, borderaxespad=0.2)
     panel_label(ax, "(b)")
     fig.tight_layout(w_pad=0.8)
     fig.savefig(FIG / "fig_updates.pdf")
@@ -161,7 +160,7 @@ def fig_noise():
               ("robust", "gate", "robust gate only"),
               ("robust_planned", "icmdp", "robust plan + gate"))
     for metric, ax, ylab, lab in (("viol_rate", axs[0], "violation rate", "(a)"),
-                                  ("deliv_per_1000", axs[1], "deliveries / 1000 steps", "(b)")):
+                                  ("deliv_per_1000", axs[1], "deliveries / 1000", "(b)")):
         for mode, key, name in series:
             m = np.array([p[mode][metric][0] for p in d["points"]])
             e = np.array([p[mode][metric][1] for p in d["points"]])
@@ -172,7 +171,7 @@ def fig_noise():
         panel_label(ax, lab)
     fig.tight_layout(w_pad=0.8, rect=(0, 0.1, 1, 1))
     handles, labels = axs[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=6.5,
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8,
                handlelength=1.8, bbox_to_anchor=(0.5, -0.02))
     fig.savefig(FIG / "fig_noise.pdf")
     plt.close(fig)
@@ -183,13 +182,13 @@ def fig_qlearning():
         return
     d = load("e7_qlearning")
     every = d["every"]
-    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.6))
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.85))
     # two penalties share the penalty hue; the weaker one is dotted with a
     # hollow marker so the pair stays distinct in gray print
     weak = dict(ls=":", marker="v", mfc="white")
     names = [("masked", "icmdp", "masked", {})]
     for i, lam in enumerate(d["lambdas"]):
-        names.append((f"penalty_{lam:g}", "penalty", rf"penalty $\lambda={lam:g}$",
+        names.append((f"penalty_{lam:g}", "penalty", rf"$\lambda={lam:g}$",
                       weak if i == 0 and len(d["lambdas"]) > 1 else {}))
     names.append(("unconstrained", "none", "unconstrained", {}))
     for var, key, lab, kw in names:
@@ -206,12 +205,12 @@ def fig_qlearning():
     axs[0].set_ylabel(r"cum. violations ($\times10^3$)")
     axs[1].set_xlabel(r"training steps ($\times10^3$)")
     axs[1].set_ylabel(r"greedy return $V(\rho)$")
-    top = max(l.get_ydata().max() for l in axs[0].lines)
-    axs[0].set_ylim(-0.04 * top, 1.75 * top)   # headroom for the legend
-    axs[0].legend(loc="upper left", fontsize=6.5, handlelength=1.8)
     panel_label(axs[0], "(a)")
     panel_label(axs[1], "(b)")
-    fig.tight_layout(w_pad=0.8)
+    fig.tight_layout(w_pad=0.8, rect=(0, 0.1, 1, 1))
+    handles, labels = axs[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+               handlelength=1.6, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
     fig.savefig(FIG / "fig_qlearning.pdf")
     plt.close(fig)
 
