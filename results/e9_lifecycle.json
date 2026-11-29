@@ -14,7 +14,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 24.795850040391088,
+        "activation_ms_median": 44.85409997869283,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -3054,8 +3054,8 @@
           ]
         ],
         "discarded_per_run": 0.0,
-        "audit_compliant_all_runs": true,
-        "activation_ms_median": 24.749250034801662,
+        "audit_compliant_all_runs": false,
+        "activation_ms_median": 44.06074993312359,
         "viol_before": 0.0,
         "viol_interval": 0.30869918699186993,
         "viol_after": 0.0,
@@ -6102,7 +6102,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 27.895400067791343,
+        "activation_ms_median": 49.547950038686395,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -9185,7 +9185,7 @@
         ],
         "discarded_per_run": 1.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 25.64670005813241,
+        "activation_ms_median": 45.53250002209097,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -12227,7 +12227,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 25.617450126446784,
+        "activation_ms_median": 45.37740000523627,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -15261,19 +15261,19 @@
   "planner": [
     {
       "iters": 320,
-      "seconds": 0.07521759998053312
+      "seconds": 0.1451187999919057
     },
     {
       "iters": 304,
-      "seconds": 0.0671123000793159
+      "seconds": 0.14238470001146197
     },
     {
       "iters": 289,
-      "seconds": 0.07166969985701144
+      "seconds": 0.13288949988782406
     },
     {
       "iters": 1,
-      "seconds": 0.00035859993658959866
+      "seconds": 0.0008324000518769026
     }
   ]
 }
