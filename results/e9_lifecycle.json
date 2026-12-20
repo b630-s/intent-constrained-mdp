@@ -14,7 +14,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 24.804700049571693,
+        "activation_ms_median": 25.06130002439022,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -3665,7 +3665,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": false,
-        "activation_ms_median": 24.604000034742057,
+        "activation_ms_median": 25.505600031465292,
         "viol_before": 0.0,
         "viol_interval": 0.30869918699186993,
         "viol_after": 0.0,
@@ -7322,7 +7322,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 28.477499959990382,
+        "activation_ms_median": 27.791299973614514,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -11015,7 +11015,7 @@
         ],
         "discarded_per_run": 1.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 26.312600006349385,
+        "activation_ms_median": 25.613500038161874,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -14667,7 +14667,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 26.069400017149746,
+        "activation_ms_median": 25.620949920266867,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -18311,19 +18311,19 @@
   "planner": [
     {
       "iters": 320,
-      "seconds": 0.08790629985742271
+      "seconds": 0.07490539993159473
     },
     {
       "iters": 304,
-      "seconds": 0.06775470008142292
+      "seconds": 0.06536019989289343
     },
     {
       "iters": 289,
-      "seconds": 0.07010050001554191
+      "seconds": 0.06582739995792508
     },
     {
       "iters": 1,
-      "seconds": 0.0007781998720020056
+      "seconds": 0.0004148001316934824
     }
   ],
   "differences": {
