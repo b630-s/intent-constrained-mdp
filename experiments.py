@@ -595,17 +595,21 @@ def e9_lifecycle(runs=300, T=500, t1=200, seed=9, latency=40):
                          res[a]["discarded_per_run"], res[a]["deliv_per_1000_after"])
                      for a in res}, flush=True)
     out["planner"] = [{"iters": v.iters, "seconds": v.seconds} for v in memo.plans.values()]
-    # differences between arms with normal-approximation 95% half-widths
-    # (independent rollouts per arm)
+    # differences between arms with normal-approximation 95% half-widths.
+    # Both arms of a scenario restart the same random stream (same seed), so
+    # rollout i of one arm is paired with rollout i of the other; the
+    # interval is computed from the rollout-by-rollout differences.
     diffs = {}
     for name, a, b, k in (("A_tighten", "gate", "no_gate", "viol_interval"),
                           ("A_tighten", "gate", "no_gate", "deliv_per_1000_after"),
                           ("C_out_of_order", "versioned", "naive", "deliv_per_1000_after")):
         xa = np.array(out["scenarios"][name][a]["per_run"][k])
         xb = np.array(out["scenarios"][name][b]["per_run"][k])
-        se = float(np.sqrt(xa.var(ddof=1) / len(xa) + xb.var(ddof=1) / len(xb)))
-        diffs[f"{name}:{a}-{b}:{k}"] = {"diff": float(xa.mean() - xb.mean()),
-                                        "half_width_95": 1.96 * se}
+        d = xa - xb
+        se = float(d.std(ddof=1) / np.sqrt(len(d)))
+        diffs[f"{name}:{a}-{b}:{k}"] = {"diff": float(d.mean()),
+                                        "half_width_95": 1.96 * se,
+                                        "paired": True}
     out["differences"] = diffs
     return save("e9_lifecycle", out)
 

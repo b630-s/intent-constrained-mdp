@@ -145,5 +145,12 @@ for name, prop in cases.items():
     a, adm, why = gate(ver, prop, rc, ws, ld, s_ex)
     check(a is None and why == "fallback_invalid", f"gate fallback: {name} -> no modeled "
           "action, fallback invoked")
+# a proposal that would pass, but whose action values are missing: Algorithm 2
+# checks the values before either branch, so this also falls back
+s_ok = int(np.nonzero(M[np.arange(env.S), r0.policy])[0][0])
+rc2, wc2, ld2 = env.states[s_ok]
+a, adm, why = gate(ver, Proposal(0, r0.policy, None), rc2, frozenset([wc2]), ld2, s_ok)
+check(a is None and why == "fallback_invalid", "gate fallback: admissible proposal without "
+      "values -> fallback, as in Algorithm 2")
 
 sys.exit(failures)

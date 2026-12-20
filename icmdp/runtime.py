@@ -82,14 +82,15 @@ class Gate:
         adm = self.admissible(version, rc, wset, ld, s_hat)
         if len(adm) == 0:
             return None, adm, "hold_empty"
+        # As in Algorithm 2, the proposal and its values are both checked
+        # before either branch: a planner output with invalid values is
+        # treated as invalid even when its proposed action would pass.
         mu = _proposed_action(proposal, s_hat, self.env.A)
-        if mu is None:
+        q = _scores(proposal, s_hat, adm)
+        if mu is None or q is None:
             return None, adm, "fallback_invalid"
         if mu in adm:
             return mu, adm, "pass"
-        q = _scores(proposal, s_hat, adm)
-        if q is None:
-            return None, adm, "fallback_invalid"
         return int(adm[int(np.argmax(q))]), adm, "repair"
 
 

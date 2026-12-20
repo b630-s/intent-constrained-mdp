@@ -139,7 +139,7 @@ def fig_updates():
     ax = axs[0]
     ew, ec = np.array(c["err_warm"]), np.array(c["err_cold"])
     k, kc = np.arange(len(ew)), np.arange(len(ec))
-    line(ax, kc, ec, "cold", "cold (below)", every=100, markersize=3)
+    line(ax, kc, ec, "cold", r"cold (below, $k\geq1$)", every=100, markersize=3)
     line(ax, k, ew, "warm", "warm (above)", every=100, markersize=3)
     ax.plot(k, c["bound"], color=MUTED, lw=0.8, ls=(0, (1, 1.5)), label="bound")
     # the warm start shifts the error curve; it does not steepen it
@@ -147,14 +147,14 @@ def fig_updates():
     kw_, kc_ = int(np.argmax(ew <= lvl)), int(np.argmax(ec <= lvl))
     ax.annotate("", xy=(kw_, lvl), xytext=(kc_, lvl),
                 arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7, shrinkA=0, shrinkB=0))
-    ax.text((kw_ + kc_) / 2, lvl * 4, f"{kc_ - kw_}", ha="center", va="bottom",
+    ax.text(kc_ + 10, lvl, f"{kc_ - kw_} it.", ha="left", va="center",
             fontsize=7, color=INK)
     ax.set_yscale("log")
     ax.set_xlabel("iteration $k$")
     ax.set_ylabel(r"$\|V_k-V^*_{I_2}\|_\infty$")
     ax.set_ylim(1e-7, 1e7)   # headroom above the curves for the legend
     ax.set_yticks([1e-6, 1e-3, 1e0, 1e3])
-    ax.legend(loc="upper right", fontsize=7, handlelength=1.6, borderaxespad=0.1,
+    ax.legend(loc="upper right", fontsize=7, handlelength=1.1, borderaxespad=0.0, handletextpad=0.4,
               labelspacing=0.2)
     panel_label(ax, "(a)")
     ax = axs[1]
