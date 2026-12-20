@@ -133,36 +133,16 @@ def fig_gap():
 
 
 def fig_updates():
-    d = load("e4_updates")
-    c = d["convergence"]["tighten"]
-    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.9), gridspec_kw={"width_ratios": [1, 1.25]})
-    ax = axs[0]
-    ew, ec = np.array(c["err_warm"]), np.array(c["err_cold"])
-    k, kc = np.arange(len(ew)), np.arange(len(ec))
-    line(ax, kc, ec, "cold", r"cold (below, $k\geq1$)", every=100, markersize=3)
-    line(ax, k, ew, "warm", "warm (above)", every=100, markersize=3)
-    ax.plot(k, c["bound"], color=MUTED, lw=0.8, ls=(0, (1, 1.5)), label="bound")
-    # the warm start shifts the error curve; it does not steepen it
-    lvl = 1e-3
-    kw_, kc_ = int(np.argmax(ew <= lvl)), int(np.argmax(ec <= lvl))
-    ax.annotate("", xy=(kw_, lvl), xytext=(kc_, lvl),
-                arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7, shrinkA=0, shrinkB=0))
-    ax.text(kc_ + 10, lvl, f"{kc_ - kw_} it.", ha="left", va="center",
-            fontsize=7, color=INK)
-    ax.set_yscale("log")
-    ax.set_xlabel("iteration $k$")
-    ax.set_ylabel(r"$\|V_k-V^*_{I_2}\|_\infty$")
-    ax.set_ylim(1e-7, 1e7)   # headroom above the curves for the legend
-    ax.set_yticks([1e-6, 1e-3, 1e0, 1e3])
-    ax.legend(loc="upper right", fontsize=7, handlelength=1.1, borderaxespad=0.0, handletextpad=0.4,
-              labelspacing=0.2)
-    panel_label(ax, "(a)")
-    ax = axs[1]
+    """Activation in scenario A: violation rate of the active rule around the
+    wet-floor update, with and without the gate. (Warm- and cold-started
+    replanning, E4, is reported in the text: the two error curves are
+    nearly parallel on a log scale.)"""
     life = load("e9_lifecycle")
     A = life["scenarios"]["A_tighten"]
     t1, L, T = life["t1"], life["latency"], life["T"]
     lo, hi = t1 - 40, t1 + L + 60
     t = np.arange(T)[lo:hi]
+    fig, ax = plt.subplots(figsize=(COL_W, 1.45))
     ax.axvspan(t1, t1 + L, color=GRID, alpha=0.9, lw=0)
     for arm, key, lab in (("no_gate", "nogate", "no gate"),
                           ("gate", "icmdp", "gate")):
@@ -171,12 +151,11 @@ def fig_updates():
     ax.axvline(t1, color=MUTED, lw=0.8, ls=(0, (2, 2)))
     ax.set_xlabel("decision step $t$")
     ax.set_ylabel("violation rate")
-    ax.set_ylim(-0.02, 0.62)
+    ax.set_ylim(-0.02, 0.5)
     ax.set_xticks([t1, t1 + L])
     ax.set_xticklabels([r"$t_{\mathrm{r}}$", r"$t_{\mathrm{o}}$"])
     ax.legend(loc="upper right", fontsize=8, handlelength=1.6, borderaxespad=0.2)
-    panel_label(ax, "(b)")
-    fig.tight_layout(w_pad=0.8)
+    fig.tight_layout()
     fig.savefig(FIG / "fig_updates.pdf")
     plt.close(fig)
 
