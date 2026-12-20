@@ -217,6 +217,24 @@ def fig_qlearning():
     if "lagrangian" in d["variants"]:
         names.append(("lagrangian", "lagrangian", "Lagrangian", {}))
     names.append(("unconstrained", "unconstrained", "unconstrained", {}))
+
+    # learners whose curves coincide (same violations and returns in every
+    # seed and checkpoint) are drawn once, with a combined label
+    def curves(var):
+        runs = d["variants"][var]
+        return (np.array([r["cum_viol"] for r in runs]),
+                np.array([[c[1] for c in r["checkpoints"]] for r in runs]))
+    merged, i = [], 0
+    while i < len(names):
+        var, key, lab, kw = names[i]
+        same = [n for n in names[i + 1:] if all(
+            np.array_equal(x, y) for x, y in zip(curves(var), curves(n[0])))]
+        if same:
+            lab = ", ".join([lab] + [n[2] for n in same])
+            names = [n for n in names if n not in same]
+        merged.append((var, key, lab, kw))
+        i += 1
+    names = merged
     for var, key, lab, kw in names:
         runs = d["variants"][var]
         cv = np.array([r["cum_viol"] for r in runs])
