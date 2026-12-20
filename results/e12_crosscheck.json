@@ -1,0 +1,57 @@
+{
+  "library": "pymdptoolbox",
+  "library_version": "4.0b3",
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "domains": {
+    "warehouse": {
+      "library": {
+        "V0": 10.193963722452754,
+        "VI": 5.9632003060831735,
+        "Vgate": 5.2613142286092085,
+        "gate_loss_pct": 11.770291813910024,
+        "gate_max_state_loss": 4.580487434914238,
+        "lambda_critical": 1.2586143388850477,
+        "excluded_states_below": 1,
+        "excluded_states_above": 0
+      },
+      "ours": {
+        "V0": 10.193963722448105,
+        "VI": 5.963200306078418,
+        "Vgate": 5.26131422860921,
+        "lambda_critical": 1.2586143388852857
+      },
+      "abs_differences": {
+        "V0": 4.6487258487104555e-12,
+        "VI": 4.7553072590744705e-12,
+        "Vgate": 1.7763568394002505e-15,
+        "lambda_critical": 2.3803181647963356e-13
+      }
+    },
+    "frozenlake": {
+      "library": {
+        "V0": 0.41464036179998476,
+        "VI": 0.4086062367026194,
+        "Vgate": 0.4074041183232968,
+        "gate_loss_pct": 0.2941997138916643,
+        "gate_max_state_loss": 0.06405648724783902,
+        "lambda_critical": 0.08071822260773381,
+        "excluded_states_below": 1,
+        "excluded_states_above": 0
+      },
+      "ours": {
+        "V0": 0.41464036179933544,
+        "VI": 0.4086062367020231,
+        "Vgate": 0.4074041183232964,
+        "lambda_critical": 0.08071822260766104
+      },
+      "abs_differences": {
+        "V0": 6.493139359520228e-13,
+        "VI": 5.963007865261716e-13,
+        "Vgate": 3.885780586188048e-16,
+        "lambda_critical": 7.277511926417901e-14
+      }
+    }
+  },
+  "largest_abs_difference": 4.7553072590744705e-12
+}

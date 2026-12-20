@@ -43,6 +43,7 @@ Python 3.10 or later.
     python run_all.py e2 e9      # selected experiments, then the figures
     python run_all.py --plots    # figures only, from results/*.json
     python check_theory.py       # checks the formal statements and the gate, about 1 minute
+    python crosscheck.py         # recomputes the exact values with pymdptoolbox, about 2 minutes
 
 `run_all.py` writes `results/*.json` and `figures/*.pdf`, overwriting the
 versions in the repository; to compare, run it in a fresh clone and diff.
@@ -71,6 +72,7 @@ Windows 11.
 | E9 | Versioned activation from complete specifications: a tightening while replanning is pending, rejected instructions, out-of-order planner results; per-rollout outcomes and confidence intervals | `e9_lifecycle.json`, `fig_updates.pdf` (b) |
 | E10 | LLM parser accuracy behind the validator and static checks | `e10_parser.json` |
 | E11 | FrozenLake 8x8: static checks, critical penalty, zero-budget CMDP, runtime-only loss, and silent relaxation of an infeasible rule | `e11_frozenlake.json` |
+| E12 | Independent check: the exact values of E1-E3 and E11 recomputed with pymdptoolbox instead of our solvers (`python crosscheck.py`) | `e12_crosscheck.json` |
 
 ## The warehouse model
 
