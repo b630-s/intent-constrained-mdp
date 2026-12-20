@@ -183,19 +183,29 @@ check(ok_all, "robust gate across rule replacement: a fast proposal passes under
 # A condition over a field the estimate does not provide: fallback, no guess.
 class _NoDistance:
     def __init__(self, env):
-        self._env = env
+        self._env, self.drop = env, True
 
     def __getattr__(self, name):
         return getattr(self._env, name)
 
     def valsets(self, rc, wset, ld):
         v = self._env.valsets(rc, wset, ld)
-        v.pop("dhum")
+        if self.drop:
+            v.pop("dhum")
         return v
 
 
 a, adm, why = Gate(_NoDistance(env), "robust")(Version(0, rule, M), good, rc, ws, ld, s_ex)
 check(a is None and why == "fallback_unevaluable", "gate fallback: a rule condition over a "
       "missing field -> no modeled action, fallback invoked")
+# the same check must hold when the admissible set for that key is already cached
+src = _NoDistance(env)
+src.drop = False
+warm = Gate(src, "robust")
+a1, _, why1 = warm(Version(0, rule, M), good, rc, ws, ld, s_ex)
+src.drop = True
+a2, _, why2 = warm(Version(0, rule, M), good, rc, ws, ld, s_ex)
+check(a1 is not None and a2 is None and why2 == "fallback_unevaluable",
+      "gate fallback: missing field after the set was cached -> fallback, not a cached answer")
 
 sys.exit(failures)

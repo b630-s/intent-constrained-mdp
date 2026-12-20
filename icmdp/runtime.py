@@ -74,13 +74,27 @@ class Gate:
         not provide."""
         if self.mode == "point":
             return np.nonzero(version.mask[s_hat])[0]
+        # the current estimate must provide every field the conditions use,
+        # checked at every decision, before any cached set is reused
+        vals = self.env.valsets(rc, wset, ld)
+        missing = self._fields(version.rule) - vals.keys()
+        if missing:
+            raise Unevaluable(f"missing fields {sorted(missing)}")
         key = (version.rule.spec, rc, wset, ld)
         if key not in self._cache:
-            try:
-                names = version.rule.robust_admissible(self.env.valsets(rc, wset, ld))
-            except KeyError as e:
-                raise Unevaluable(f"missing field {e}") from e
+            names = version.rule.robust_admissible(vals)
             self._cache[key] = np.array(sorted(ACTIONS.index(a) for a in names), dtype=int)
+        return self._cache[key]
+
+    def _fields(self, rule):
+        """Fields used by the availability and prohibition conditions."""
+        key = ("fields", rule.spec)
+        if key not in self._cache:
+            from .spec import fields_of
+            fs = set()
+            for a in rule.ctx.actions:
+                fs |= fields_of(rule.ctx.alpha[a]) | fields_of(rule.phi[a])
+            self._cache[key] = frozenset(fs)
         return self._cache[key]
 
     def __call__(self, version, proposal, rc, wset, ld, s_hat):
