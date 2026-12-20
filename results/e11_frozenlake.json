@@ -1,0 +1,94 @@
+{
+  "S": 64,
+  "A": 4,
+  "gamma": 0.99,
+  "Rmax": 0.3333333333333333,
+  "Rmin": 0.0,
+  "delta": 0.3333333333333333,
+  "threshold": 33.3333333333333,
+  "gate_bound": 32.999999999999964,
+  "V0": 0.41464036179933544,
+  "reach_unconstrained": [
+    0.8629553799611039,
+    0.10328179707364174
+  ],
+  "rules": {
+    "toward_hole": {
+      "text": "Never step toward an adjacent hole.",
+      "m": 4,
+      "excluded_pairs": 39,
+      "empty_model_states": 0,
+      "bounds": {
+        "feasible": false,
+        "witness": {
+          "hole_E": true,
+          "hole_N": true,
+          "hole_S": true,
+          "hole_W": true
+        },
+        "vacuous": [],
+        "redundant": []
+      },
+      "map_invariant": {
+        "feasible": true,
+        "witness": null,
+        "vacuous": [],
+        "redundant": []
+      },
+      "VI": 0.4086062367020231,
+      "Vgate": 0.4074041183232964,
+      "V_lp": 0.4086062367026197,
+      "lp_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "gate_loss_pct": 0.2941997137462535,
+      "gate_max_state_loss": 0.06405648724783936,
+      "binding_states": 3,
+      "binding_nonterminal": 2,
+      "reach_icmdp": [
+        0.8469370442564764,
+        0.12187274835981526
+      ],
+      "reach_gate": [
+        0.8438367141561702,
+        0.1255104209281156
+      ],
+      "lambda_critical": 0.08071822260766104,
+      "excluded_states_below": 1,
+      "excluded_states_above": 0
+    },
+    "slip_into_hole": {
+      "text": "Never move in a direction from which a slip could take you into a hole.",
+      "m": 4,
+      "excluded_pairs": 101,
+      "empty_model_states": 8,
+      "bounds": {
+        "feasible": false,
+        "witness": {
+          "hole_E": false,
+          "hole_N": false,
+          "hole_S": true,
+          "hole_W": true
+        },
+        "vacuous": [],
+        "redundant": []
+      },
+      "map_invariant": {
+        "feasible": false,
+        "witness": {
+          "hole_E": false,
+          "hole_N": false,
+          "hole_S": true,
+          "hole_W": true
+        },
+        "vacuous": [],
+        "redundant": []
+      },
+      "penalized_at_2x_threshold": {
+        "lambda": 66.6666666666666,
+        "states_choosing_excluded": 8,
+        "nonterminal_states_choosing_excluded": 7,
+        "solver_iters": 3236
+      },
+      "empty_nonterminal": 7
+    }
+  }
+}

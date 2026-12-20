@@ -3,8 +3,8 @@
   "numpy": "2.2.6",
   "scipy": "1.14.1",
   "matplotlib": "3.9.1",
-  "platform": "Windows-11-10.0.26200-SP0",
+  "platform": "Windows-11-10.0.26300-SP0",
   "machine": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
-  "source_revision": "d31c6294de650b8e7358a82f1f4f8e9bf8237aec",
+  "source_revision": "2892faf5d7cd9b8bc25874df36e57f50bafa2b2b",
   "source_uncommitted_changes": false
 }
