@@ -14,7 +14,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 24.74269992671907,
+        "activation_ms_median": 24.804700049571693,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -3665,7 +3665,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": false,
-        "activation_ms_median": 25.072949938476086,
+        "activation_ms_median": 24.604000034742057,
         "viol_before": 0.0,
         "viol_interval": 0.30869918699186993,
         "viol_after": 0.0,
@@ -7322,7 +7322,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 44.62150007020682,
+        "activation_ms_median": 28.477499959990382,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -11015,7 +11015,7 @@
         ],
         "discarded_per_run": 1.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 41.83355008717626,
+        "activation_ms_median": 26.312600006349385,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -14667,7 +14667,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 41.226600063964725,
+        "activation_ms_median": 26.069400017149746,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -18311,33 +18311,36 @@
   "planner": [
     {
       "iters": 320,
-      "seconds": 0.07453520013950765
+      "seconds": 0.08790629985742271
     },
     {
       "iters": 304,
-      "seconds": 0.06400909996591508
+      "seconds": 0.06775470008142292
     },
     {
       "iters": 289,
-      "seconds": 0.0682691999245435
+      "seconds": 0.07010050001554191
     },
     {
       "iters": 1,
-      "seconds": 0.0005049998871982098
+      "seconds": 0.0007781998720020056
     }
   ],
   "differences": {
     "A_tighten:gate-no_gate:viol_interval": {
       "diff": -0.30869918699186993,
-      "half_width_95": 0.010038855200950193
+      "half_width_95": 0.010038855200950192,
+      "paired": true
     },
     "A_tighten:gate-no_gate:deliv_per_1000_after": {
-      "diff": -0.28314028314028405,
-      "half_width_95": 0.22310770522759787
+      "diff": -0.283140283140283,
+      "half_width_95": 0.20587353284503848,
+      "paired": true
     },
     "C_out_of_order:versioned-naive:deliv_per_1000_after": {
-      "diff": 14.85199485199486,
-      "half_width_95": 0.29689610881273854
+      "diff": 14.851994851994847,
+      "half_width_95": 0.22164349574958292,
+      "paired": true
     }
   }
 }

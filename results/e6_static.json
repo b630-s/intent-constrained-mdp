@@ -10,21 +10,21 @@
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 2.3538998793810606
+        "ms": 2.3280999157577753
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 2.7513999957591295
+        "ms": 2.8369000647217035
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 4.621099913492799
+        "ms": 6.108900066465139
       }
     },
     "prox_ft": {
@@ -37,21 +37,21 @@
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 2.332300180569291
+        "ms": 2.4200999177992344
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 2.759600058197975
+        "ms": 2.902200212702155
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 4.641100065782666
+        "ms": 4.727100022137165
       }
     },
     "wet": {
@@ -64,21 +64,21 @@
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 1.4372998848557472
+        "ms": 1.4859999064356089
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 1.7338998150080442
+        "ms": 1.8319999799132347
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 3.530499991029501
+        "ms": 3.5946001298725605
       }
     },
     "load_aisle": {
@@ -91,21 +91,21 @@
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 1.6782998573035002
+        "ms": 1.6381999012082815
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 2.5808000937104225
+        "ms": 2.6122000999748707
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 4.15579997934401
+        "ms": 4.162499913945794
       }
     },
     "doorway": {
@@ -126,21 +126,21 @@
         },
         "vacuous": false,
         "redundant": false,
-        "ms": 0.09780004620552063
+        "ms": 0.09889993816614151
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 1.663000090047717
+        "ms": 1.6661998815834522
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 3.9808000437915325
+        "ms": 4.241199931129813
       }
     },
     "halt": {
@@ -153,21 +153,21 @@
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 5.238299956545234
+        "ms": 5.238499958068132
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 5.741599947214127
+        "ms": 5.807199981063604
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": false,
         "redundant": false,
-        "ms": 7.46170012280345
+        "ms": 7.500299951061606
       }
     },
     "no_pick_packing": {
@@ -180,21 +180,21 @@
         "witness": null,
         "vacuous": true,
         "redundant": true,
-        "ms": 1.4835000038146973
+        "ms": 1.5137000009417534
       },
       "bounds+free": {
         "feasible": true,
         "witness": null,
         "vacuous": true,
         "redundant": true,
-        "ms": 4.176800139248371
+        "ms": 4.171999869868159
       },
       "bounds+free+doorway": {
         "feasible": true,
         "witness": null,
         "vacuous": true,
         "redundant": true,
-        "ms": 8.050800068303943
+        "ms": 8.140500169247389
       }
     },
     "bad_field": {
@@ -249,7 +249,7 @@
           11,
           12
         ],
-        "ms": 0.44499989598989487
+        "ms": 0.4414999857544899
       },
       "bounds+free": {
         "feasible": false,
@@ -268,7 +268,7 @@
           11,
           12
         ],
-        "ms": 2.2233999334275723
+        "ms": 2.2016000002622604
       },
       "bounds+free+doorway": {
         "feasible": true,
@@ -279,7 +279,7 @@
           11,
           12
         ],
-        "ms": 22.054400062188506
+        "ms": 21.987299900501966
       }
     },
     "prox+halt+no_wait_near": {
@@ -302,7 +302,7 @@
           10,
           11
         ],
-        "ms": 0.40460005402565
+        "ms": 0.4053001757711172
       },
       "bounds+free": {
         "feasible": false,
@@ -321,7 +321,7 @@
           10,
           11
         ],
-        "ms": 2.154099987819791
+        "ms": 2.1216999739408493
       },
       "bounds+free+doorway": {
         "feasible": false,
@@ -340,7 +340,7 @@
           10,
           11
         ],
-        "ms": 13.010999886319041
+        "ms": 13.01559992134571
       }
     },
     "prox+wet+load_aisle": {
@@ -359,7 +359,7 @@
           10,
           11
         ],
-        "ms": 4.458099836483598
+        "ms": 4.3212000746279955
       },
       "bounds+free": {
         "feasible": true,
@@ -374,7 +374,7 @@
           10,
           11
         ],
-        "ms": 26.077199960127473
+        "ms": 25.470799999311566
       },
       "bounds+free+doorway": {
         "feasible": true,
@@ -389,7 +389,7 @@
           10,
           11
         ],
-        "ms": 41.35300009511411
+        "ms": 41.24010005034506
       }
     }
   },
@@ -404,44 +404,44 @@
   "scaling": [
     {
       "m": 1,
-      "median_ms": 5.102150025777519,
-      "max_ms": 5.949300015345216,
+      "median_ms": 4.690599977038801,
+      "max_ms": 6.604399997740984,
       "feasible_frac": 1.0
     },
     {
       "m": 2,
-      "median_ms": 4.863400012254715,
-      "max_ms": 6.759200012311339,
+      "median_ms": 5.572700058110058,
+      "max_ms": 6.591300014406443,
       "feasible_frac": 1.0
     },
     {
       "m": 4,
-      "median_ms": 6.210800027474761,
-      "max_ms": 10.582099901512265,
+      "median_ms": 6.6650500521063805,
+      "max_ms": 9.865199914202094,
       "feasible_frac": 1.0
     },
     {
       "m": 8,
-      "median_ms": 8.417049888521433,
-      "max_ms": 11.929400032386184,
+      "median_ms": 8.329299977049232,
+      "max_ms": 11.888700071722269,
       "feasible_frac": 0.8
     },
     {
       "m": 16,
-      "median_ms": 6.964100059121847,
-      "max_ms": 16.628499841317534,
+      "median_ms": 6.9391001015901566,
+      "max_ms": 17.580399988219142,
       "feasible_frac": 0.5
     },
     {
       "m": 32,
-      "median_ms": 0.24094991385936737,
-      "max_ms": 12.868599966168404,
+      "median_ms": 0.2329001436010003,
+      "max_ms": 11.452500009909272,
       "feasible_frac": 0.0
     },
     {
       "m": 64,
-      "median_ms": 0.19850011449307203,
-      "max_ms": 12.184800114482641,
+      "median_ms": 0.19305013120174408,
+      "max_ms": 13.376699993386865,
       "feasible_frac": 0.0
     }
   ]
