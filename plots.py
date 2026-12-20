@@ -152,8 +152,10 @@ def fig_updates():
     ax.set_yscale("log")
     ax.set_xlabel("iteration $k$")
     ax.set_ylabel(r"$\|V_k-V^*_{I_2}\|_\infty$")
-    ax.set_ylim(1e-7, 1e4)
-    ax.legend(loc="upper right", fontsize=7, handlelength=1.6, borderaxespad=0.2)
+    ax.set_ylim(1e-7, 1e7)   # headroom above the curves for the legend
+    ax.set_yticks([1e-6, 1e-3, 1e0, 1e3])
+    ax.legend(loc="upper right", fontsize=7, handlelength=1.6, borderaxespad=0.1,
+              labelspacing=0.2)
     panel_label(ax, "(a)")
     ax = axs[1]
     life = load("e9_lifecycle")
@@ -253,8 +255,8 @@ def fig_qlearning():
     panel_label(axs[1], "(b)")
     fig.tight_layout(w_pad=0.8, rect=(0, 0.17, 1, 1))
     handles, labels = axs[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8,
-               handlelength=2.0, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=8,
+               handlelength=2.0, columnspacing=1.5, bbox_to_anchor=(0.5, -0.02))
     fig.savefig(FIG / "fig_qlearning.pdf")
     plt.close(fig)
 
