@@ -153,4 +153,49 @@ a, adm, why = gate(ver, Proposal(0, r0.policy, None), rc2, frozenset([wc2]), ld2
 check(a is None and why == "fallback_invalid", "gate fallback: admissible proposal without "
       "values -> fallback, as in Algorithm 2")
 
+# Robust gate across a rule replacement: version objects are short-lived
+# (the lifecycle creates one per decision), so a released object's id can be
+# reused; the gate must still use the rule now in force.
+rule_w = spec.compile_spec(spec.validate(rules.INSTRUCTIONS["wet"][1], env.ctx), env.ctx, 1)
+Mw_ = env.mask(rule_w)
+rg = Gate(env, "robust")
+s_far = next(i for i, (rc_, wc_, ld_) in enumerate(env.states)
+             if M[i].any() and (M[i] & env.fast_mask).any())   # fast admissible under prox
+rcf, wcf, ldf = env.states[s_far]
+fast_a = int(np.nonzero(M[s_far] & env.fast_mask)[0][0])
+prop_fast = Proposal(0, np.full(env.S, fast_a), r0.Q)
+stale_ids = []
+ok_all = True
+for _ in range(200):
+    v_old = Version(0, rule, M)
+    a1, _, _ = rg(v_old, prop_fast, rcf, frozenset([wcf]), ldf, s_far)
+    stale_ids.append(id(v_old))
+    del v_old
+    v_new = Version(1, rule_w, Mw_)
+    a2, adm2, why2 = rg(v_new, prop_fast, rcf, frozenset([wcf]), ldf, s_far)
+    ok_all &= (a1 == fast_a) and (a2 is not None) and (not env.fast_mask[a2]) and why2 == "repair"
+    del v_new
+check(ok_all, "robust gate across rule replacement: a fast proposal passes under the "
+      "proximity rule and is repaired under the wet-floor rule, with version objects "
+      f"released and recreated 200 times (ids reused: {len(stale_ids) - len(set(stale_ids))})")
+
+
+# A condition over a field the estimate does not provide: fallback, no guess.
+class _NoDistance:
+    def __init__(self, env):
+        self._env = env
+
+    def __getattr__(self, name):
+        return getattr(self._env, name)
+
+    def valsets(self, rc, wset, ld):
+        v = self._env.valsets(rc, wset, ld)
+        v.pop("dhum")
+        return v
+
+
+a, adm, why = Gate(_NoDistance(env), "robust")(Version(0, rule, M), good, rc, ws, ld, s_ex)
+check(a is None and why == "fallback_unevaluable", "gate fallback: a rule condition over a "
+      "missing field -> no modeled action, fallback invoked")
+
 sys.exit(failures)

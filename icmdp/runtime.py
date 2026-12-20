@@ -50,6 +50,11 @@ class Trace:
         return float(np.sum(self.reward * gamma ** np.arange(len(self.reward))))
 
 
+class Unevaluable(Exception):
+    """A rule condition refers to a field the state estimate does not
+    provide; the gate falls back instead of guessing (Algorithm 2)."""
+
+
 class Gate:
     """Runtime gate. mode: 'none' (proposal executed as is), 'point' (gate on
     the point estimate, i.e. assumes A1), or 'robust' (Kleene evaluation on
@@ -61,25 +66,38 @@ class Gate:
         self.wait = ACTIONS.index("Wait")
 
     def admissible(self, version, rc, wset, ld, s_hat):
+        """Certified admissible set. The robust cache is keyed by the
+        rule's validated specification (immutable, and with the grounding
+        context it determines the set), not by object identity, which Python
+        may reuse after an older version object is released. Raises
+        Unevaluable if a condition refers to a field the state estimate does
+        not provide."""
         if self.mode == "point":
             return np.nonzero(version.mask[s_hat])[0]
-        key = (id(version), rc, wset, ld)
+        key = (version.rule.spec, rc, wset, ld)
         if key not in self._cache:
-            names = version.rule.robust_admissible(self.env.valsets(rc, wset, ld))
+            try:
+                names = version.rule.robust_admissible(self.env.valsets(rc, wset, ld))
+            except KeyError as e:
+                raise Unevaluable(f"missing field {e}") from e
             self._cache[key] = np.array(sorted(ACTIONS.index(a) for a in names), dtype=int)
         return self._cache[key]
 
     def __call__(self, version, proposal, rc, wset, ld, s_hat):
         """Gate decision (Algorithm 2). Returns (action index or None,
         admissible set, reason) with reason in {"pass", "repair",
-        "hold_empty", "fallback_invalid", "ungated"}. Action None means the
-        gate executes no modeled action and hands control to the external
-        hold or fallback: when the admissible set is empty (even if some
-        action such as Wait would be physically available), and when the
+        "hold_empty", "fallback_unevaluable", "fallback_invalid", "ungated"}.
+        Action None means the gate executes no modeled action and hands
+        control to the external hold or fallback: when the admissible set is
+        empty (even if some action such as Wait would be physically
+        available), when a condition cannot be evaluated, and when the
         proposal or its action values are missing or invalid."""
         if self.mode == "none":
             return int(proposal.policy[s_hat]), None, "ungated"
-        adm = self.admissible(version, rc, wset, ld, s_hat)
+        try:
+            adm = self.admissible(version, rc, wset, ld, s_hat)
+        except Unevaluable:
+            return None, None, "fallback_unevaluable"
         if len(adm) == 0:
             return None, adm, "hold_empty"
         # As in Algorithm 2, the proposal and its values are both checked
