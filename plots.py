@@ -15,13 +15,33 @@ ROOT = Path(__file__).resolve().parent
 RES = ROOT / "results"
 FIG = ROOT / "figures"
 
-# One color per method across every figure (categorical slots 1-4 of the
-# validated reference palette), plus a marker/dash so print in gray works.
+# One color per concept, the same in every figure, and no color reused for a
+# different concept (Okabe-Ito hues plus a few distinct extras); each concept
+# also has its own marker and dash so the figures read in gray print.
+#   icmdp        rule in the planner or learner (ICMDP policy, masked
+#                learning, robust planning), behind the gate
+#   runtime      gate repairing a plan that does not see the restriction
+#                (runtime-only gate; robust gate behind the exact-state plan)
+#   point        gate evaluated at the point estimate
+#   nogate       ICMDP proposal executed without the gate
+#   unconstrained  no restriction at all
+#   pen_low / pen_mid / pen_safe   penalized reward, lambda below lambda*,
+#                above it, and above Delta/(1-gamma); pen_mid is also the
+#                penalty sweep of Fig. 2
+#   lagrangian   primal-dual (Lagrangian) learner
+#   warm / cold  value iteration started from the old optimum / from zero
 STYLE = {
-    "icmdp":   dict(color="#2a78d6", marker="o", ls="-"),
-    "gate":    dict(color="#eb6834", marker="s", ls="--"),
-    "penalty": dict(color="#1baf7a", marker="^", ls="-."),
-    "none":    dict(color="#eda100", marker="D", ls=":"),
+    "icmdp":         dict(color="#0072B2", marker="o", ls="-"),
+    "runtime":       dict(color="#D55E00", marker="s", ls="--"),
+    "point":         dict(color="#E69F00", marker="D", ls=":"),
+    "nogate":        dict(color="#CC79A7", marker="x", ls=(0, (4, 1.5))),
+    "unconstrained": dict(color="#000000", marker="P", ls=":"),
+    "pen_low":       dict(color="#7FCDBB", marker="v", ls=":", mfc="white"),
+    "pen_mid":       dict(color="#009E73", marker="^", ls="-."),
+    "pen_safe":      dict(color="#00513A", marker="<", ls=(0, (6, 2))),
+    "lagrangian":    dict(color="#8C510A", marker=">", ls=(0, (3, 1, 1, 1))),
+    "warm":          dict(color="#6A3D9A", marker="o", ls="-"),
+    "cold":          dict(color="#999933", marker="s", ls="--"),
 }
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#d9d8d4"
 COL_W = 3.45  # inches
@@ -70,7 +90,7 @@ def fig_penalty():
     lam = np.array([p["lambda"] for p in pts])
     fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.55))
     ax = axs[0]
-    line(ax, lam, [p["Cviol"] for p in pts], "penalty", "penalized optimum", every=3)
+    line(ax, lam, [p["Cviol"] for p in pts], "pen_mid", "penalized optimum", every=3)
     ax.set_xscale("log")
     ax.set_xlabel(r"penalty weight $\lambda$")
     ax.set_ylabel("disc. violations")
@@ -83,7 +103,7 @@ def fig_penalty():
                 ha="left", va="top", fontsize=8, color=INK)
     panel_label(ax, "(a)")
     ax = axs[1]
-    line(ax, lam, [p["V"] for p in pts], "penalty", "penalized optimum", every=3)
+    line(ax, lam, [p["V"] for p in pts], "pen_mid", "penalized optimum", every=3)
     ref(ax, y=d["VI_star"])
     ax.text(lam[0], d["VI_star"] + 0.15, r"$V_I^*$", va="bottom", fontsize=8, color=MUTED)
     ref(ax, x=d["threshold"])
@@ -103,7 +123,7 @@ def fig_gap():
     p = np.array([q["p_stay"] for q in d["points"]])
     fig, ax = plt.subplots(figsize=(COL_W, 1.55))
     line(ax, p, [q["VI"] for q in d["points"]], "icmdp", r"ICMDP optimum $V_I^*$")
-    line(ax, p, [q["Vgate"] for q in d["points"]], "gate", r"runtime-only gate $V^{\mathrm{gate}}$")
+    line(ax, p, [q["Vgate"] for q in d["points"]], "runtime", r"runtime-only gate $V^{\mathrm{gate}}$")
     ax.set_xlabel(r"worker stay probability $p_{\mathrm{stay}}$")
     ax.set_ylabel(r"return $V(\rho)$")
     ax.legend(loc="lower left")
@@ -117,16 +137,23 @@ def fig_updates():
     c = d["convergence"]["tighten"]
     fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.9), gridspec_kw={"width_ratios": [1, 1.25]})
     ax = axs[0]
-    k = np.arange(len(c["err_warm"]))
-    kc = np.arange(len(c["err_cold"]))
-    line(ax, kc, c["err_cold"], "none", "cold", every=100, markersize=3)
-    line(ax, k, c["err_warm"], "icmdp", "warm", every=100, markersize=3)
-    ax.plot(k, c["bound"], color=MUTED, lw=0.8, ls=(0, (2, 2)), label="bound")
+    ew, ec = np.array(c["err_warm"]), np.array(c["err_cold"])
+    k, kc = np.arange(len(ew)), np.arange(len(ec))
+    line(ax, kc, ec, "cold", "cold (below)", every=100, markersize=3)
+    line(ax, k, ew, "warm", "warm (above)", every=100, markersize=3)
+    ax.plot(k, c["bound"], color=MUTED, lw=0.8, ls=(0, (1, 1.5)), label="bound")
+    # the warm start shifts the error curve; it does not steepen it
+    lvl = 1e-3
+    kw_, kc_ = int(np.argmax(ew <= lvl)), int(np.argmax(ec <= lvl))
+    ax.annotate("", xy=(kw_, lvl), xytext=(kc_, lvl),
+                arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7, shrinkA=0, shrinkB=0))
+    ax.text((kw_ + kc_) / 2, lvl * 4, f"{kc_ - kw_}", ha="center", va="bottom",
+            fontsize=7, color=INK)
     ax.set_yscale("log")
     ax.set_xlabel("iteration $k$")
     ax.set_ylabel(r"$\|V_k-V^*_{I_2}\|_\infty$")
-    ax.set_ylim(top=1e4)
-    ax.legend(loc="upper right", fontsize=8, handlelength=1.6, borderaxespad=0.2)
+    ax.set_ylim(1e-7, 1e4)
+    ax.legend(loc="upper right", fontsize=7, handlelength=1.6, borderaxespad=0.2)
     panel_label(ax, "(a)")
     ax = axs[1]
     life = load("e9_lifecycle")
@@ -135,7 +162,7 @@ def fig_updates():
     lo, hi = t1 - 40, t1 + L + 60
     t = np.arange(T)[lo:hi]
     ax.axvspan(t1, t1 + L, color=GRID, alpha=0.9, lw=0)
-    for arm, key, lab in (("no_gate", "none", "no gate"),
+    for arm, key, lab in (("no_gate", "nogate", "no gate"),
                           ("gate", "icmdp", "gate")):
         v = np.array(A[arm]["series"]["violation"])[lo:hi]
         ax.plot(t, v, color=STYLE[key]["color"], ls=STYLE[key]["ls"], label=lab)
@@ -156,8 +183,8 @@ def fig_noise():
     d = load("e5_noise")
     x = np.array([p["radius_m"] for p in d["points"]])
     fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.6))
-    series = (("point", "none", "point-estimate mask"),
-              ("robust", "gate", "robust gate only"),
+    series = (("point", "point", "point-estimate gate"),
+              ("robust", "runtime", "robust gate only"),
               ("robust_planned", "icmdp", "robust plan + gate"))
     for metric, ax, ylab, lab in (("viol_rate", axs[0], "violation rate", "(a)"),
                                   ("deliv_per_1000", axs[1], "deliveries / 1000", "(b)")):
@@ -182,15 +209,14 @@ def fig_qlearning():
         return
     d = load("e7_qlearning")
     every = d["every"]
-    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.85))
-    # two penalties share the penalty hue; the weaker one is dotted with a
-    # hollow marker so the pair stays distinct in gray print
-    weak = dict(ls=":", marker="v", mfc="white")
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W, 2.0))
+    pen_keys = ("pen_low", "pen_mid", "pen_safe")
     names = [("masked", "icmdp", "masked", {})]
-    for i, lam in enumerate(d["lambdas"]):
-        names.append((f"penalty_{lam:g}", "penalty", rf"$\lambda={lam:g}$",
-                      weak if i == 0 and len(d["lambdas"]) > 1 else {}))
-    names.append(("unconstrained", "none", "unconstrained", {}))
+    for lam, key in zip(d["lambdas"], pen_keys):
+        names.append((f"penalty_{lam:g}", key, rf"$\lambda={lam:g}$", {}))
+    if "lagrangian" in d["variants"]:
+        names.append(("lagrangian", "lagrangian", "Lagrangian", {}))
+    names.append(("unconstrained", "unconstrained", "unconstrained", {}))
     for var, key, lab, kw in names:
         runs = d["variants"][var]
         cv = np.array([r["cum_viol"] for r in runs])
@@ -207,10 +233,10 @@ def fig_qlearning():
     axs[1].set_ylabel(r"greedy return $V(\rho)$")
     panel_label(axs[0], "(a)")
     panel_label(axs[1], "(b)")
-    fig.tight_layout(w_pad=0.8, rect=(0, 0.1, 1, 1))
+    fig.tight_layout(w_pad=0.8, rect=(0, 0.17, 1, 1))
     handles, labels = axs[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
-               handlelength=1.6, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8,
+               handlelength=2.0, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
     fig.savefig(FIG / "fig_qlearning.pdf")
     plt.close(fig)
 

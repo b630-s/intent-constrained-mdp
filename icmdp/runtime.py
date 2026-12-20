@@ -70,21 +70,50 @@ class Gate:
         return self._cache[key]
 
     def __call__(self, version, proposal, rc, wset, ld, s_hat):
-        """Gate decision. Returns (action index or None, admissible set, reason)
-        with reason in {"pass", "repair", "hold_empty", "ungated"}. An empty
-        admissible set returns action None: the gate executes no modeled
-        action and hands control to the external hold, even if
-        some action such as Wait would be physically available."""
-        mu = int(proposal.policy[s_hat])
+        """Gate decision (Algorithm 2). Returns (action index or None,
+        admissible set, reason) with reason in {"pass", "repair",
+        "hold_empty", "fallback_invalid", "ungated"}. Action None means the
+        gate executes no modeled action and hands control to the external
+        hold or fallback: when the admissible set is empty (even if some
+        action such as Wait would be physically available), and when the
+        proposal or its action values are missing or invalid."""
         if self.mode == "none":
-            return mu, None, "ungated"
+            return int(proposal.policy[s_hat]), None, "ungated"
         adm = self.admissible(version, rc, wset, ld, s_hat)
         if len(adm) == 0:
             return None, adm, "hold_empty"
+        mu = _proposed_action(proposal, s_hat, self.env.A)
+        if mu is None:
+            return None, adm, "fallback_invalid"
         if mu in adm:
             return mu, adm, "pass"
-        q = proposal.Q[s_hat, adm]
+        q = _scores(proposal, s_hat, adm)
+        if q is None:
+            return None, adm, "fallback_invalid"
         return int(adm[int(np.argmax(q))]), adm, "repair"
+
+
+def _proposed_action(proposal, s_hat, n_actions):
+    """The proposal's action at s_hat, or None if the proposal is missing or
+    the entry is not a valid action index."""
+    try:
+        mu = proposal.policy[s_hat]
+    except (AttributeError, IndexError, TypeError):
+        return None
+    if isinstance(mu, (bool, np.bool_)) or not np.issubdtype(type(mu), np.integer):
+        return None
+    mu = int(mu)
+    return mu if 0 <= mu < n_actions else None
+
+
+def _scores(proposal, s_hat, adm):
+    """Repair scores of the admissible actions, or None if any is missing,
+    NaN, or infinite (repair would then not be well defined)."""
+    try:
+        q = np.asarray(proposal.Q[s_hat, adm], dtype=float)
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return None
+    return q if q.shape == (len(adm),) and np.all(np.isfinite(q)) else None
 
 
 def _ball(env, center, radius, exclude):
@@ -128,7 +157,7 @@ def rollout(env, versions, proposals, gate: Gate, T, rng, noise=Noise(),
         rc, wc, ld = env.states[s]
         w_hat, wset = perceive(env, rc, wc, noise, rng)
         s_hat = env.index[(rc, w_hat, ld)]
-        proposed = int(prop.policy[s_hat])
+        proposed = _proposed_action(prop, s_hat, env.A)
         a, adm, reason = gate(ver, prop, rc, wset, ld, s_hat)
         executed = a
         if a is not None and not env.A0[s, a]:

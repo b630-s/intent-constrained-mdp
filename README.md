@@ -15,16 +15,21 @@ rule changes. This repository contains:
   static checks (`icmdp/spec.py`);
 - the runtime gate with its audit trace, and closed-loop rollouts with
   perception noise (`icmdp/runtime.py`);
-- end-to-end versioned activation with an atomic rule store, a hold state,
-  and version-tagged replanning (`icmdp/activation.py`);
+- a reference simulation of versioned activation from complete
+  specifications, with an atomic rule store, a hold state, and
+  version-tagged replanning (`icmdp/activation.py`); edit resolution and
+  concurrent dispatch are not simulated;
 - value iteration over admissible sets, exact policy evaluation, the
-  zero-budget CMDP linear program, and masked or penalized Q-learning
-  (`icmdp/solvers.py`);
+  zero-budget CMDP linear program, and masked, penalized, or Lagrangian
+  (primal-dual) Q-learning (`icmdp/solvers.py`);
 - a warehouse-robot model (`icmdp/warehouse.py`) and the instruction sets
   used in the experiments (`icmdp/rules.py`, `icmdp/parser_set.py`);
+- FrozenLake 8x8 as a second, standard domain (`icmdp/frozenlake.py`; the
+  map and slippery dynamics of Gymnasium's FrozenLake8x8-v1, embedded, so
+  Gymnasium is not required);
 - an LLM parser front end (`icmdp/parser.py`);
 - the experiments, figures, and a numerical check of the paper's formal
-  statements.
+  statements and of the gate's contract (`check_theory.py`).
 
 ## Setup
 
@@ -37,11 +42,11 @@ Python 3.10 or later.
     python run_all.py            # all experiments, then the figures
     python run_all.py e2 e9      # selected experiments, then the figures
     python run_all.py --plots    # figures only, from results/*.json
-    python check_theory.py       # checks the formal statements, about 1 minute
+    python check_theory.py       # checks the formal statements and the gate, about 1 minute
 
 `run_all.py` writes `results/*.json` and `figures/*.pdf`, overwriting the
 versions in the repository; to compare, run it in a fresh clone and diff.
-A full run takes 12 to 20 minutes on a laptop CPU, most of it in E7. Every
+A full run takes 20 to 30 minutes on a laptop CPU, most of it in E7. Every
 reported number is either exact (a finite model solved to machine
 precision) or a Monte Carlo average with a fixed seed, so reruns reproduce
 the numbers exactly; only timings depend on the machine.
@@ -58,13 +63,14 @@ Windows 11.
 | E1 | Unconstrained, penalized, zero-budget CMDP, runtime-only gate, and ICMDP policies on the warehouse task | `e1_baselines.json` |
 | E2 | Penalty sweep and the exact critical penalty | `e2_penalty.json`, `fig_penalty.pdf` |
 | E3 | Loss of the runtime-only gate as the worker becomes more stationary | `e3_gap.json`, `fig_gap.pdf` |
-| E4 | Warm-started replanning after a tightening update | `e4_updates.json`, `fig_updates.pdf` (a) |
+| E4 | Warm-started versus cold replanning after a large and a small tightening and a loosening | `e4_updates.json`, `fig_updates.pdf` (a) |
 | E5 | Perception noise: point-estimate gate, robust gate, robust planning | `e5_noise.json`, `fig_noise.pdf` |
 | E6 | Validation and static checks on single instructions and combinations | `e6_static.json` |
-| E7 | Masked versus penalized tabular Q-learning (five seeds) | `e7_qlearning.json`, `fig_qlearning.pdf` |
-| E8 | The main effects on six variants of the instance | `e8_sensitivity.json` |
-| E9 | End-to-end activation: a tightening while replanning is pending, rejected instructions, out-of-order planner results | `e9_lifecycle.json`, `fig_updates.pdf` (b) |
+| E7 | Masked, penalized (three penalties), Lagrangian, and unconstrained tabular Q-learning (five seeds) | `e7_qlearning.json`, `fig_qlearning.pdf` |
+| E8 | The main effects on six sensitivity variants of the instance | `e8_sensitivity.json` |
+| E9 | Versioned activation from complete specifications: a tightening while replanning is pending, rejected instructions, out-of-order planner results; per-rollout outcomes and confidence intervals | `e9_lifecycle.json`, `fig_updates.pdf` (b) |
 | E10 | LLM parser accuracy behind the validator and static checks | `e10_parser.json` |
+| E11 | FrozenLake 8x8: static checks, critical penalty, zero-budget CMDP, runtime-only loss, and silent relaxation of an infeasible rule | `e11_frozenlake.json` |
 
 ## The warehouse model
 
@@ -106,10 +112,11 @@ from.
 
 ## Scope
 
-The model is tabular and known, with one worker and an abstract action set,
-and no physical robot is involved. The results show the direction and
-mechanism of the formal statements on one hand-designed instance and its
-variants, not magnitudes in deployed systems.
+The models are tabular and known: the warehouse has one worker and an
+abstract action set, and FrozenLake is a standard benchmark map. No physical
+robot is involved. The results show the direction and mechanism of the formal
+statements on a hand-designed instance, its sensitivity variants, and one
+standard benchmark, not magnitudes in deployed systems.
 
 ## License
 

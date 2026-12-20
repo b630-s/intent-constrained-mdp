@@ -24,7 +24,8 @@ import numpy as np
 
 from . import solvers as S
 from . import spec
-from .runtime import Gate, Proposal, Version, audit_record, perceive, Noise
+from .runtime import (Gate, Noise, Proposal, Version, _proposed_action, audit_record,
+                      perceive)
 from .warehouse import ACTIONS
 
 
@@ -189,7 +190,8 @@ def run_lifecycle(env, ctx, g0, events, T, rng, *, durations, versioned=True,
         if a is not None and not env.A0[s, a]:
             executed = wait if (adm is None or wait in adm) else None
         log.append(audit_record(t, store.active, prop_version, sorted(wset), adm,
-                                int(prop.policy[s_hat]), a, executed, reason))
+                                _proposed_action(prop, s_hat, env.A), a, executed,
+                                reason))
         if executed is None:
             out["hold"][t] = 1
             s = env.sample_next(s, wait, rng)

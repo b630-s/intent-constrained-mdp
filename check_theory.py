@@ -96,7 +96,8 @@ gap0 = np.max(np.abs(rI.V - Vw.V))
 for k in (5, 20, 60):
     r = S.value_iteration(env, Mw, V0=rI.V, eps=0, max_iter=k)
     V_greedy = S.evaluate(env, S.one_hot(env, r.policy))
-    bound = 2 * g ** (k + 1) * gap0 / (1 - g)
+    # one-sided error after a tightening: no factor 2 (Theorem VI.3(c))
+    bound = g ** (k + 1) * gap0 / (1 - g)
     check((V_greedy >= Vw.V - bound - 1e-9).all() and (r.V >= Vw.V - 1e-9).all(),
           f"warm start, k = {k}: greedy loss {np.max(Vw.V - V_greedy):.2e} <= {bound:.2e}, "
           "V_k >= V*_new")
@@ -117,5 +118,32 @@ for name, raw in E.static_combinations().items():
     feasible, _ = spec.check_feasible(g_, ctx)
     check(empty == 0 or not feasible,
           f"static checks, soundness: {name}: {empty} empty states, flagged = {not feasible}")
+
+# Implementation contract of the gate (Algorithm 2) and the solver scores.
+from icmdp.runtime import Gate, Proposal, Version  # noqa: E402
+
+check(np.isfinite(rI.Q[env.A0]).all() and np.isneginf(rI.Q[~env.A0]).all(),
+      "solver scores: Q is finite on every baseline-available pair, also those the rule "
+      "excludes, and -inf only on unavailable pairs")
+check((rI.policy == np.where(M, rI.Q, -np.inf).argmax(axis=1)).all(),
+      "solver policy: greedy over the admissible sets only")
+gate = Gate(env, "point")
+ver = Version(0, rule, M)
+s_ex = int(np.nonzero((~M[np.arange(env.S), r0.policy]))[0][0])   # proposal excluded here
+rc, wc, ld = env.states[s_ex]
+ws = frozenset([wc])
+good = Proposal(0, r0.policy, r0.Q)
+a, adm, why = gate(ver, good, rc, ws, ld, s_ex)
+check(why == "repair" and a in adm and M[s_ex, a], "gate: excluded proposal is repaired "
+      "to an admissible action")
+nan_q = r0.Q.copy(); nan_q[s_ex, :] = np.nan
+cases = {"missing proposal": None,
+         "proposal without values": Proposal(0, r0.policy, None),
+         "out-of-range action": Proposal(0, np.full(env.S, env.A + 3), r0.Q),
+         "NaN repair scores": Proposal(0, r0.policy, nan_q)}
+for name, prop in cases.items():
+    a, adm, why = gate(ver, prop, rc, ws, ld, s_ex)
+    check(a is None and why == "fallback_invalid", f"gate fallback: {name} -> no modeled "
+          "action, fallback invoked")
 
 sys.exit(failures)

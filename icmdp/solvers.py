@@ -23,6 +23,11 @@ def backup(env, V, R=None):
 
 @dataclass
 class VIResult:
+    """V: values over the admissible sets. Q: Bellman scores
+    R(s,a) + gamma P_a V(s) on every baseline-available pair, including
+    pairs the rule excludes (the paper's Q_I^*), so a later rule that admits
+    them can still repair with them; unavailable pairs are -inf. policy:
+    greedy action over the admissible sets."""
     V: np.ndarray
     Q: np.ndarray
     policy: np.ndarray
@@ -54,8 +59,9 @@ def value_iteration(env, mask, V0=None, eps=1e-6, R=None, max_iter=100_000,
             break
     secs = time.perf_counter() - t0
     Q = backup(env, V, R)
-    Q[~mask] = NEG
-    return VIResult(V, Q, Q.argmax(axis=1), k, secs, trace)
+    Q[~env.A0] = NEG
+    policy = np.where(mask, Q, NEG).argmax(axis=1)
+    return VIResult(V, Q, policy, k, secs, trace)
 
 
 def solve_exact(env, mask, R=None):
@@ -170,3 +176,60 @@ def q_learning(env, mask, steps, rng, *, R=None, alpha=0.1, eps=0.1,
         if eval_every and (t + 1) % eval_every == 0:
             checkpoints.append((t + 1, eval_fn(Q)))
     return Q, viol, checkpoints
+
+
+def lagrangian_q_learning(env, steps, rng, cost, *, budget=0.0, lr_dual=0.05,
+                          alpha=0.1, eps=0.1, horizon=200, eval_every=None,
+                          eval_fn=None, exploring_starts=False):
+    """Tabular primal-dual (Lagrangian) Q-learning for the CMDP with discounted
+    cost `cost` and budget `budget`, over the baseline actions A_0.
+
+    Two tables are learned off-policy, Q_R for the reward and Q_C for the
+    cost; the behaviour is epsilon-greedy on Q_R - lam * Q_C, and both tables
+    bootstrap on the action that maximizes Q_R - lam * Q_C at the next state.
+    After each episode the multiplier takes a projected dual-ascent step,
+        lam <- max(0, lam + lr_dual * (episode discounted cost - budget)).
+    Returns the combined table Q_R - lam * Q_C, cumulative violation counts,
+    checkpoints, and the multiplier trajectory (one value per checkpoint)."""
+    g = env.gamma
+    mask = env.A0
+    QR = np.zeros((env.S, env.A)); QC = np.zeros((env.S, env.A))
+    QR[~mask] = NEG
+    adm = [np.nonzero(mask[i])[0] for i in range(env.S)]
+    lam = 0.0
+    viol = np.zeros(steps, dtype=np.int64)
+    checkpoints, lams = [], []
+
+    def start():
+        return int(rng.integers(env.S)) if exploring_starts else env.sample_start(rng)
+
+    def combined(s):
+        acts = adm[s]
+        return acts, QR[s, acts] - lam * QC[s, acts]
+
+    s, t_ep, total, ep_cost = start(), 0, 0, 0.0
+    for t in range(steps):
+        acts, q = combined(s)
+        if rng.random() < eps:
+            a = int(acts[rng.integers(len(acts))])
+        else:
+            a = int(acts[rng.choice(np.flatnonzero(q == q.max()))])
+        s2 = env.sample_next(s, a, rng)
+        c = float(cost[s, a])
+        if c > 0:
+            total += 1
+        viol[t] = total
+        ep_cost += (g ** t_ep) * c
+        acts2, q2 = combined(s2)
+        b = int(acts2[int(np.argmax(q2))])
+        QR[s, a] += alpha * (env.R[s, a] + g * QR[s2, b] - QR[s, a])
+        QC[s, a] += alpha * (c + g * QC[s2, b] - QC[s, a])
+        s = s2
+        t_ep += 1
+        if t_ep >= horizon:
+            lam = max(0.0, lam + lr_dual * (ep_cost - budget))
+            s, t_ep, ep_cost = start(), 0, 0.0
+        if eval_every and (t + 1) % eval_every == 0:
+            checkpoints.append((t + 1, eval_fn(np.where(mask, QR - lam * QC, NEG))))
+            lams.append(lam)
+    return QR - lam * QC, viol, checkpoints, lams

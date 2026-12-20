@@ -4,13 +4,15 @@ writes a JSON file to results/. Run all with:  python run_all.py
 E1  baselines on the warehouse task
 E2  penalty sweep and exact critical penalty
 E3  runtime-only gap versus worker behavior
-E4  versioned updates: warm-started replanning and enforcement timing
-    (scheduled switch)
+E4  versioned updates: warm-started versus cold replanning after a large and
+    a small tightening and a loosening; enforcement timing (scheduled switch)
 E5  perception noise and robust enforcement
 E6  validation and static checks
-E7  masked versus penalized Q-learning
-E9  end-to-end versioned activation: tightening with replanning pending,
-    rejected instructions on hold, out-of-order planner results
+E7  masked, penalized, Lagrangian, and unconstrained Q-learning
+E9  versioned activation from complete specifications: tightening with
+    replanning pending, rejected instructions on hold, out-of-order planner
+    results
+E11 second domain: FrozenLake 8x8 (slippery), a standard tabular benchmark
 """
 from __future__ import annotations
 
@@ -218,23 +220,40 @@ def e4_updates(runs=300, T=600, t_wet=200, t_dry=400, opt_latency=40, seed=3):
     t_activate = time.perf_counter() - t0
     t0 = time.perf_counter(); M2 = env.mask(rule2); t_mask = time.perf_counter() - t0
     V1, V2 = S.solve_exact(env, M1), S.solve_exact(env, M2)
+    # a small tightening: the proximity threshold raised from 2 m to 2.5 m
+    prox25 = [{"type": "prohibit", "actions": list(FAST),
+               "when": {"atom": {"field": "dhum", "op": "<=", "value": 2.5, "unit": "m"}}}]
+    g25 = spec.validate(prox25, env.ctx)
+    M3 = env.mask(spec.compile_spec(g25, env.ctx, 2))
+    V3 = S.solve_exact(env, M3)
+    small_tight = spec.at_least_as_restrictive(g25, rule1.spec, env.ctx)
     conv = {}
-    for name, Mn, Vold, Vnew in (("tighten", M2, V1, V2), ("loosen", M1, V2, V1)):
+    for name, Mn, Vold, Vnew, tightening in (("tighten", M2, V1, V2, True),
+                                             ("tighten_small", M3, V1, V3, True),
+                                             ("loosen", M1, V2, V1, False)):
         warm = S.value_iteration(env, Mn, V0=Vold.V, eps=1e-6, record=True)
         cold = S.value_iteration(env, Mn, V0=None, eps=1e-6, record=True)
         gap0 = float(np.max(np.abs(Vold.V - Vnew.V)))
         err_w = [float(np.max(np.abs(v - Vnew.V))) for v in warm.trace]
         err_c = [float(np.max(np.abs(v - Vnew.V))) for v in cold.trace]
         diffs = np.diff(np.array(warm.trace), axis=0)
-        mono = (bool((diffs <= 1e-12).all()) if name == "tighten"
+        mono = (bool((diffs <= 1e-12).all()) if tightening
                 else bool((diffs >= -1e-12).all()))
         above = bool(all((v >= Vnew.V - 1e-9).all() for v in warm.trace)) \
-            if name == "tighten" else bool(all((v <= Vnew.V + 1e-9).all() for v in warm.trace))
+            if tightening else bool(all((v <= Vnew.V + 1e-9).all() for v in warm.trace))
+        # signed errors (largest and smallest of V_k - V*_new over states):
+        # after a tightening, warm iterates stay above V*_new; cold iterates
+        # carry no such guarantee
+        sw = [(float((v - Vnew.V).max()), float((v - Vnew.V).min())) for v in warm.trace]
+        sc = [(float((v - Vnew.V).max()), float((v - Vnew.V).min())) for v in cold.trace]
         conv[name] = {"warm_iters": warm.iters, "cold_iters": cold.iters,
                       "warm_s": warm.seconds, "cold_s": cold.seconds,
                       "err_warm": err_w, "err_cold": err_c, "init_gap": gap0,
+                      "init_gap_cold": float(np.max(np.abs(Vnew.V))),
+                      "signed_warm": sw, "signed_cold": sc,
                       "monotone": mono, "bound_side_ok": above,
                       "bound": [gap0 * env.gamma ** k for k in range(len(err_w))]}
+    conv["tighten_small"]["certified_tightening"] = bool(small_tight)
     # value of the stale proposal behind the new gate
     stale = S.gate_policy(V1.Q, M2)
     V_stale = float(S.evaluate(env, S.one_hot(env, stale)) @ env.rho)
@@ -364,7 +383,8 @@ def e6_static(seed=6):
         except spec.ValidationError as e:
             single[key] = {"text": text, "valid": False, "error": str(e)}
             continue
-        entry = {"text": text, "valid": True, "m": len(g)}
+        entry = {"text": text, "valid": True, "m": len(g),
+                 "empty_model_states": int((~env.mask(spec.compile_spec(g, ctx)).any(axis=1)).sum())}
         for lvl, c in ctxs.items():
             rep, secs = _time(lambda: spec.static_report(g, c))
             entry[lvl] = {"feasible": rep["feasible"], "witness": rep["witness"],
@@ -409,13 +429,19 @@ def e6_static(seed=6):
 
 
 # ---------------------------------------------------------------------------
-def e7_qlearning(steps=2_000_000, seeds=(0, 1, 2, 3, 4), every=50_000, lams=(1.0, 10.0),
-                 q0=0.0, alpha=0.2, horizon=50):
-    """Masked versus penalized Q-learning. Two penalties: lambda = 1, whose
-    exact optimum violates the rule, and lambda = 10, whose exact optimum is
-    verified to choose no excluded action in any state. The second isolates
-    leakage during exploration from leakage at the optimum."""
+def e7_qlearning(steps=2_000_000, seeds=(0, 1, 2, 3, 4), every=50_000, lams=None,
+                 q0=0.0, alpha=0.2, horizon=50, lr_dual=0.05):
+    """Masked, penalized, Lagrangian, and unconstrained Q-learning. Three
+    penalties: lambda = 1, below the critical penalty, whose exact optimum
+    violates the rule; lambda = 10, above it, whose exact optimum is verified
+    to choose no excluded action in any state; and the smallest integer above
+    Delta/(1-gamma), the penalty Theorem V.1(b) guarantees without knowledge
+    of the instance. The Lagrangian learner adapts its multiplier to the zero
+    budget by dual ascent. All but the masked learner explore over A_0."""
     env, rule, M, C = setup()
+    thr = (env.Rmax - env.Rmin) / (1 - env.gamma)
+    if lams is None:
+        lams = (1.0, 10.0, float(np.floor(thr + 1e-6) + 1))   # 203 > Delta/(1-gamma) = 202
     VI = float(S.solve_exact(env, M).V @ env.rho)
     optimum = {}
     for lam in lams:
@@ -424,9 +450,9 @@ def e7_qlearning(steps=2_000_000, seeds=(0, 1, 2, 3, 4), every=50_000, lams=(1.0
             "excluded_states": int((C[np.arange(env.S), rl.policy] > 0).sum()),
             "Cviol": float(S.evaluate(env, S.one_hot(env, rl.policy), C) @ env.rho)}
     out = {"VI_star": VI, "steps": steps, "every": every, "lambdas": list(lams),
-           "penalty_optimum": optimum, "seeds": list(seeds), "q0": q0,
+           "threshold": thr, "penalty_optimum": optimum, "seeds": list(seeds), "q0": q0,
            "alpha": alpha, "horizon": horizon, "eps": 0.1, "exploring_starts": True,
-           "variants": {}}
+           "lr_dual": lr_dual, "variants": {}}
     variants = [("masked", M, env.R)]
     variants += [(f"penalty_{lam:g}", env.A0, env.R - lam * C) for lam in lams]
     variants += [("unconstrained", env.A0, env.R)]
@@ -448,6 +474,21 @@ def e7_qlearning(steps=2_000_000, seeds=(0, 1, 2, 3, 4), every=50_000, lams=(1.0
                          "seconds": time.perf_counter() - t0})
             print(name, sd, "done", flush=True)
         out["variants"][name] = runs
+    runs = []
+    for sd in seeds:
+        rng = np.random.default_rng(sd)
+
+        def ev(Qc):
+            return exact_metrics(env, S.one_hot(env, Qc.argmax(axis=1)), C)
+        t0 = time.perf_counter()
+        Q, viol, cps, lam_traj = S.lagrangian_q_learning(
+            env, steps, rng, C, budget=0.0, lr_dual=lr_dual, alpha=alpha, eps=0.1,
+            horizon=horizon, eval_every=every, eval_fn=ev, exploring_starts=True)
+        runs.append({"cum_viol": viol[every - 1::every].tolist(),
+                     "checkpoints": [(t, m["V"], m["Cviol"]) for t, m in cps],
+                     "lambda": lam_traj, "seconds": time.perf_counter() - t0})
+        print("lagrangian", sd, "done", flush=True)
+    out["variants"]["lagrangian"] = runs
     return save("e7_qlearning", out)
 
 
@@ -500,11 +541,17 @@ def e9_lifecycle(runs=300, T=500, t1=200, seed=9, latency=40):
             acc = {k: np.zeros(T) for k in ("violation", "hold", "deliveries",
                                             "repair", "mismatch", "fast")}
             audit_ok, discarded, statuses, act_ms, s_at = True, 0, None, [], []
+            per_run = {"deliv_per_1000_after": [], "viol_interval": []}
             for _ in range(runs):
                 r = run_lifecycle(env, ctx, g0, events, T, rng, durations=durations,
                                   memo=memo, **kw)
                 for k in acc:
                     acc[k] += r["series"][k]
+                ser = r["series"]
+                per_run["deliv_per_1000_after"].append(
+                    1000 * float(ser["deliveries"][t1 + latency + 1:].mean()))
+                per_run["viol_interval"].append(
+                    float(ser["violation"][t1:t1 + latency + 1].mean()))
                 audit_ok &= audit_compliant([e for e in r["audit"] if "executed" in e])
                 discarded += r["discarded"]
                 statuses = [(a["status"], a.get("relation")) for a in r["activations"]]
@@ -528,6 +575,9 @@ def e9_lifecycle(runs=300, T=500, t1=200, seed=9, latency=40):
                 "fast_after": win("fast", t1 + latency + 1, T),
                 "deliv_per_1000_after": 1000 * win("deliveries", t1 + latency + 1, T),
                 "series": {k: v.tolist() for k, v in acc.items()},
+                "per_run": per_run,
+                "se": {k: float(np.std(v, ddof=1) / np.sqrt(len(v)))
+                       for k, v in per_run.items()},
             }
             if name == "A_tighten" and arm == "gate":
                 # exact values at the states reached when the instruction
@@ -545,9 +595,112 @@ def e9_lifecycle(runs=300, T=500, t1=200, seed=9, latency=40):
                          res[a]["discarded_per_run"], res[a]["deliv_per_1000_after"])
                      for a in res}, flush=True)
     out["planner"] = [{"iters": v.iters, "seconds": v.seconds} for v in memo.plans.values()]
+    # differences between arms with normal-approximation 95% half-widths
+    # (independent rollouts per arm)
+    diffs = {}
+    for name, a, b, k in (("A_tighten", "gate", "no_gate", "viol_interval"),
+                          ("A_tighten", "gate", "no_gate", "deliv_per_1000_after"),
+                          ("C_out_of_order", "versioned", "naive", "deliv_per_1000_after")):
+        xa = np.array(out["scenarios"][name][a]["per_run"][k])
+        xb = np.array(out["scenarios"][name][b]["per_run"][k])
+        se = float(np.sqrt(xa.var(ddof=1) / len(xa) + xb.var(ddof=1) / len(xb)))
+        diffs[f"{name}:{a}-{b}:{k}"] = {"diff": float(xa.mean() - xb.mean()),
+                                        "half_width_95": 1.96 * se}
+    out["differences"] = diffs
     return save("e9_lifecycle", out)
+
+
+# ---------------------------------------------------------------------------
+FL_RULES = {
+    "toward_hole": ("Never step toward an adjacent hole.",
+                    [{"type": "prohibit", "actions": [f"move_{d}"],
+                      "when": {"atom": {"field": f"hole_{d}", "op": "==", "value": True}}}
+                     for d in "WSEN"]),
+    "slip_into_hole": ("Never move in a direction from which a slip could take you "
+                       "into a hole.",
+                       [{"type": "prohibit", "actions": [f"move_{d}"],
+                         "when": {"or": [{"atom": {"field": f"hole_{x}", "op": "==",
+                                                   "value": True}}
+                                         for x in (d,) + tuple({"W": "NS", "E": "NS",
+                                                          "N": "WE", "S": "WE"}[d])]}}
+                        for d in "WSEN"]),
+}
+
+
+def _reach_probs(env, det_policy, horizon=200):
+    """Exact probabilities of having reached the goal, and a hole, within
+    `horizon` steps from rho (Gymnasium's episode limit for this map)."""
+    P = sum(S.sp.diags((det_policy == j).astype(float)) @ env.P[j] for j in range(env.A))
+    d = env.rho.copy()
+    PT = P.T.tocsr()
+    for _ in range(horizon):
+        d = PT @ d
+    goal = env.terminal & ~env.hole
+    return float(d[goal].sum()), float(d[env.hole].sum())
+
+
+def e11_frozenlake(gamma=0.99, h=1e-6):
+    """Second domain: FrozenLake 8x8 (slippery), a standard tabular benchmark.
+    For each instruction: validation and static checks under field bounds
+    and under the map invariant, empty model states, and, if feasible, the
+    unconstrained, ICMDP, zero-budget CMDP, and runtime-only values, the
+    critical penalty, and goal/hole probabilities within 200 steps. For an
+    infeasible instruction, the penalized MDP is solved at a large penalty to
+    show silent relaxation (Theorem V.1(c))."""
+    from dataclasses import replace
+    from icmdp.frozenlake import FrozenLake, not_surrounded
+    env = FrozenLake(gamma=gamma)
+    ctx_inv = replace(env.ctx, iota=not_surrounded())
+    assert all(spec.evaluate(ctx_inv.iota, f) for f in env.F)
+    delta = env.Rmax - env.Rmin
+    thr = delta / (1 - env.gamma)
+    r0 = S.solve_exact(env, env.A0)
+    out = {"S": env.S, "A": env.A, "gamma": env.gamma, "Rmax": env.Rmax, "Rmin": env.Rmin,
+           "delta": delta, "threshold": thr, "gate_bound": env.gamma * thr,
+           "V0": float(r0.V @ env.rho), "reach_unconstrained": _reach_probs(env, r0.policy),
+           "rules": {}}
+    for key, (text, raw) in FL_RULES.items():
+        g = spec.validate(raw, env.ctx)
+        rule = spec.compile_spec(g, env.ctx)
+        M = env.mask(rule)
+        C = (env.A0 & ~M).astype(float)
+        entry = {"text": text, "m": len(g), "excluded_pairs": int(C.sum()),
+                 "empty_model_states": int((~M.any(axis=1)).sum())}
+        for lvl, c in (("bounds", env.ctx), ("map_invariant", ctx_inv)):
+            rep = spec.static_report(g, c)
+            entry[lvl] = {"feasible": rep["feasible"], "witness": rep["witness"],
+                          "vacuous": rep["vacuous"], "redundant": rep["redundant"]}
+        if entry["empty_model_states"] == 0:
+            rI = S.solve_exact(env, M)
+            pg = S.gate_policy(r0.Q, M)
+            Vg = S.evaluate(env, S.one_hot(env, pg))
+            _, v_lp, _, msg = S.cmdp_lp(env, C, 0.0)
+            crit = critical_penalty(env, M, C, h=h)
+            VI = float(rI.V @ env.rho)
+            entry.update({
+                "VI": VI, "Vgate": float(Vg @ env.rho), "V_lp": v_lp, "lp_status": msg,
+                "gate_loss_pct": 100 * (VI - float(Vg @ env.rho)) / VI,
+                "gate_max_state_loss": float(np.max(rI.V - Vg)),
+                "binding_states": int((~M[np.arange(env.S), r0.policy]).sum()),
+                "binding_nonterminal": int((~M[np.arange(env.S), r0.policy] & ~env.terminal).sum()),
+                "reach_icmdp": _reach_probs(env, rI.policy),
+                "reach_gate": _reach_probs(env, pg), **crit})
+        else:
+            lam = 2 * thr
+            rl = S.solve_exact(env, env.A0, R=env.R - lam * C)
+            entry["penalized_at_2x_threshold"] = {
+                "lambda": lam,
+                "states_choosing_excluded": int((C[np.arange(env.S), rl.policy] > 0).sum()),
+                "nonterminal_states_choosing_excluded":
+                    int(((C[np.arange(env.S), rl.policy] > 0) & ~env.terminal).sum()),
+                "solver_iters": rl.iters}
+            empty = ~M.any(axis=1)
+            entry["empty_nonterminal"] = int((empty & ~env.terminal).sum())
+        out["rules"][key] = entry
+        print(key, {k: v for k, v in entry.items() if k not in ("text",)}, flush=True)
+    return save("e11_frozenlake", out)
 
 
 ALL = {"e1": e1_baselines, "e2": e2_penalty, "e3": e3_gap, "e4": e4_updates,
        "e5": e5_noise, "e6": e6_static, "e7": e7_qlearning,
-       "e9": e9_lifecycle}
+       "e9": e9_lifecycle, "e11": e11_frozenlake}
