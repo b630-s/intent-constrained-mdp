@@ -11,7 +11,7 @@ authors:
 license: MIT
 preferred-citation:
   type: article
-  title: "Intent-Constrained MDPs: Compiling User-Specified Intent into Planning-Aware Action Admissibility"
+  title: "Intent-Constrained MDPs: Planning-Aware Enforcement of Evolving User Restrictions"
   authors:
     - family-names: Kulkarni
       given-names: Parag

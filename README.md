@@ -1,8 +1,8 @@
 # Intent-Constrained MDPs: code and experiments
 
 Reference implementation and experiments for the paper *Intent-Constrained
-MDPs: Compiling User-Specified Intent into Planning-Aware Action
-Admissibility* (P. Kulkarni, B. Saini, S. Das).
+MDPs: Planning-Aware Enforcement of Evolving User Restrictions*
+(P. Kulkarni, B. Saini, S. Das).
 
 An operator's instruction, such as "do not move fast when a person is within
 2 m", is parsed into a typed specification, validated, and compiled into a
@@ -13,8 +13,11 @@ rule changes. This repository contains:
 
 - the intent language, validator, compiler, three-valued evaluation, and
   static checks (`icmdp/spec.py`);
-- the runtime gate with its audit trace, and closed-loop rollouts with
-  perception noise (`icmdp/runtime.py`);
+- the runtime gate (Algorithm 2 of the paper) with its audit trace: it
+  invokes the fallback, instead of guessing, when the admissible set is
+  empty, a condition refers to a field the state estimate lacks, or the
+  planner's proposal or action values are missing or invalid; and
+  closed-loop rollouts with perception noise (`icmdp/runtime.py`);
 - a reference simulation of versioned activation from complete
   specifications, with an atomic rule store, a hold state, and
   version-tagged replanning (`icmdp/activation.py`); edit resolution and
@@ -64,15 +67,41 @@ Windows 11.
 | E1 | Unconstrained, penalized, zero-budget CMDP, runtime-only gate, and ICMDP policies on the warehouse task | `e1_baselines.json` |
 | E2 | Penalty sweep and the exact critical penalty | `e2_penalty.json`, `fig_penalty.pdf` |
 | E3 | Loss of the runtime-only gate as the worker becomes more stationary | `e3_gap.json`, `fig_gap.pdf` |
-| E4 | Warm-started versus cold replanning after a large and a small tightening and a loosening | `e4_updates.json`, `fig_updates.pdf` (a) |
+| E4 | Warm-started versus cold replanning after a large and a small tightening and a loosening | `e4_updates.json` |
 | E5 | Perception noise: point-estimate gate, robust gate, robust planning | `e5_noise.json`, `fig_noise.pdf` |
 | E6 | Validation and static checks on single instructions and combinations | `e6_static.json` |
 | E7 | Masked, penalized (three penalties), Lagrangian, and unconstrained tabular Q-learning (five seeds) | `e7_qlearning.json`, `fig_qlearning.pdf` |
 | E8 | The main effects on six sensitivity variants of the instance | `e8_sensitivity.json` |
-| E9 | Versioned activation from complete specifications: a tightening while replanning is pending, rejected instructions, out-of-order planner results; per-rollout outcomes and confidence intervals | `e9_lifecycle.json`, `fig_updates.pdf` (b) |
+| E9 | Versioned activation from complete specifications: a tightening while replanning is pending, rejected instructions, out-of-order planner results; per-rollout outcomes and paired confidence intervals | `e9_lifecycle.json`, `fig_updates.pdf` |
 | E10 | LLM parser accuracy behind the validator and static checks | `e10_parser.json` |
 | E11 | FrozenLake 8x8: static checks, critical penalty, zero-budget CMDP, runtime-only loss, and silent relaxation of an infeasible rule | `e11_frozenlake.json` |
 | E12 | Independent check: the exact values of E1-E3 and E11 recomputed with pymdptoolbox instead of our solvers (`python crosscheck.py`) | `e12_crosscheck.json` |
+
+## Checks
+
+    python check_theory.py       # exit code = number of failed checks
+
+`check_theory.py` runs 34 checks on the warehouse instance, state by state
+rather than only from the start distribution, and prints one OK or FAIL
+line per check. It covers the formal statements (the critical penalty and
+its worst case, the zero-budget CMDP and full-support policies, the
+runtime-only gate's bound, the static order and monotonicity, warm-started
+value iteration with the one-sided bound, stale repair, soundness of the
+static checks) and the gate's contract: repair of an excluded proposal; the
+fallback for a missing proposal, an out-of-range action, missing or
+non-finite action values, and a condition over a missing field, also when
+the admissible set for that state is already cached; and correct robust
+gating across a rule replacement with short-lived version objects.
+
+`python crosscheck.py` (E12) recomputes the exact optima, critical penalties,
+and gate values of both domains with pymdptoolbox, independently of
+`icmdp/solvers.py`; they agree to within 5e-12. The FrozenLake model can be
+compared with Gymnasium's transition table, if Gymnasium is installed:
+
+    python -c "from icmdp.frozenlake import FrozenLake, check_against_gymnasium; print(check_against_gymnasium(FrozenLake()))"
+
+which prints the largest difference in transition probabilities and
+expected rewards (about 1e-16 for Gymnasium 1.2).
 
 ## The warehouse model
 
@@ -101,8 +130,9 @@ each provider whose key and model are set in the environment or in a local
     python parser_study.py evaluate   # scores them; no API access needed
 
 The recorded run in `results/` used gpt-6.1-terra at medium reasoning effort,
-three calls per instruction: 87 correct rules, 57 appropriate clarification
-requests, 6 unnecessary ones, and no wrong rule.
+three calls per instruction, and the three calls agreed for every
+instruction: per instruction, 29 correct rules, 19 appropriate clarification
+requests, 2 unnecessary ones, and no wrong rule (per call, 87, 57, 6, and 0).
 
 `evaluate` passes every recorded output through the real validator and
 compiler and compares it with the gold rule in both directions of the
