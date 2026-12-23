@@ -623,8 +623,8 @@ FL_RULES = {
                     [{"type": "prohibit", "actions": [f"move_{d}"],
                       "when": {"atom": {"field": f"hole_{d}", "op": "==", "value": True}}}
                      for d in "WSEN"]),
-    "slip_into_hole": ("Never move in a direction from which a slip could take you "
-                       "into a hole.",
+    "can_land_in_hole": ("Never take a move that can land in a hole (in the intended "
+                       "direction or by a slip).",
                        [{"type": "prohibit", "actions": [f"move_{d}"],
                          "when": {"or": [{"atom": {"field": f"hole_{x}", "op": "==",
                                                    "value": True}}
