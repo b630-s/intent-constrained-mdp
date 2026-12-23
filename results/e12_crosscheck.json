@@ -1,15 +1,15 @@
 {
   "library": "pymdptoolbox",
   "library_version": "4.0b3",
-  "numpy": "2.5.5",
+  "numpy": "2.2.6",
   "python": "3.12.3",
   "domains": {
     "warehouse": {
       "library": {
-        "V0": 10.193963722452754,
-        "VI": 5.9632003060831735,
+        "V0": 10.19396372245275,
+        "VI": 5.963200306083173,
         "Vgate": 5.2613142286092085,
-        "gate_loss_pct": 11.770291813910024,
+        "gate_loss_pct": 11.770291813910003,
         "gate_max_state_loss": 4.580487434914238,
         "lambda_critical": 1.2586143388850477,
         "excluded_states_below": 1,
@@ -22,8 +22,8 @@
         "lambda_critical": 1.2586143388852857
       },
       "abs_differences": {
-        "V0": 4.6487258487104555e-12,
-        "VI": 4.7553072590744705e-12,
+        "V0": 4.645173135031655e-12,
+        "VI": 4.75441908065477e-12,
         "Vgate": 1.7763568394002505e-15,
         "lambda_critical": 2.3803181647963356e-13
       }
@@ -53,5 +53,5 @@
       }
     }
   },
-  "largest_abs_difference": 4.7553072590744705e-12
+  "largest_abs_difference": 4.75441908065477e-12
 }

@@ -14,7 +14,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 25.078599923290312,
+        "activation_ms_median": 24.48554988950491,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -3665,7 +3665,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": false,
-        "activation_ms_median": 24.685350013896823,
+        "activation_ms_median": 24.731999961659312,
         "viol_before": 0.0,
         "viol_interval": 0.30869918699186993,
         "viol_after": 0.0,
@@ -7322,7 +7322,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 27.84005005378276,
+        "activation_ms_median": 27.56605006288737,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -11015,7 +11015,7 @@
         ],
         "discarded_per_run": 1.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 25.810299906879663,
+        "activation_ms_median": 25.33570001833141,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -14667,7 +14667,7 @@
         ],
         "discarded_per_run": 0.0,
         "audit_compliant_all_runs": true,
-        "activation_ms_median": 25.921399937942624,
+        "activation_ms_median": 25.444000028073788,
         "viol_before": 0.0,
         "viol_interval": 0.0,
         "viol_after": 0.0,
@@ -18311,19 +18311,19 @@
   "planner": [
     {
       "iters": 320,
-      "seconds": 0.07935669994913042
+      "seconds": 0.07469130004756153
     },
     {
       "iters": 304,
-      "seconds": 0.06443849997594953
+      "seconds": 0.06414339994080365
     },
     {
       "iters": 289,
-      "seconds": 0.06511970004066825
+      "seconds": 0.06527350004762411
     },
     {
       "iters": 1,
-      "seconds": 0.00035649980418384075
+      "seconds": 0.00037299981340765953
     }
   ],
   "differences": {
