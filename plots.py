@@ -90,7 +90,8 @@ def fig_penalty():
     lam = np.array([p["lambda"] for p in pts])
     fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.55))
     ax = axs[0]
-    line(ax, lam, [p["Cviol"] for p in pts], "pen_mid", "penalized optimum", every=3)
+    # a marker at every sampled lambda: the line between markers is not data
+    line(ax, lam, [p["Cviol"] for p in pts], "pen_mid", "penalized optimum", ms=2.5)
     ax.set_xscale("log")
     ax.set_xlabel(r"penalty weight $\lambda$")
     ax.set_ylabel("disc. violations")
@@ -103,7 +104,7 @@ def fig_penalty():
                 ha="left", va="top", fontsize=8, color=INK)
     panel_label(ax, "(a)")
     ax = axs[1]
-    line(ax, lam, [p["V"] for p in pts], "pen_mid", "penalized optimum", every=3)
+    line(ax, lam, [p["V"] for p in pts], "pen_mid", "penalized optimum", ms=2.5)
     ref(ax, y=d["VI_star"])
     ax.text(lam[0], d["VI_star"] + 0.15, r"$V_I^*$", va="bottom", fontsize=8, color=MUTED)
     ref(ax, x=d["threshold"])
@@ -126,6 +127,9 @@ def fig_gap():
     line(ax, p, [q["Vgate"] for q in d["points"]], "runtime", r"runtime-only gate $V^{\mathrm{gate}}$")
     ax.set_xlabel(r"worker stay probability $p_{\mathrm{stay}}$")
     ax.set_ylabel(r"return $V(\rho)$")
+    lo = min(q["Vgate"] for q in d["points"])
+    hi = max(q["VI"] for q in d["points"])
+    ax.set_ylim(lo - 0.55 * (hi - lo), hi + 0.08 * (hi - lo))  # legend below the curves
     ax.legend(loc="lower left")
     fig.tight_layout()
     fig.savefig(FIG / "fig_gap.pdf")
@@ -164,14 +168,14 @@ def fig_noise():
     d = load("e5_noise")
     x = np.array([p["radius_m"] for p in d["points"]])
     fig, axs = plt.subplots(1, 2, figsize=(COL_W, 1.6))
-    series = (("point", "point", "point-estimate gate"),
-              ("robust", "runtime", "robust gate only"),
+    series = (("point", "point", "point gate"),
+              ("robust", "runtime", "robust gate"),
               ("robust_planned", "icmdp", "robust plan + gate"))
-    for metric, ax, ylab, lab in (("viol_rate", axs[0], "violation rate", "(a)"),
-                                  ("deliv_per_1000", axs[1], "deliveries / 1000", "(b)")):
+    for metric, ax, ylab, lab, k in (("viol_rate", axs[0], "violations (%)", "(a)", 100.0),
+                                     ("deliv_per_1000", axs[1], "deliveries / 1000", "(b)", 1.0)):
         for mode, key, name in series:
-            m = np.array([p[mode][metric][0] for p in d["points"]])
-            e = np.array([p[mode][metric][1] for p in d["points"]])
+            m = k * np.array([p[mode][metric][0] for p in d["points"]])
+            e = k * np.array([p[mode][metric][1] for p in d["points"]])
             line(ax, x, m, key, name)
             ax.fill_between(x, m - 1.96 * e, m + 1.96 * e, color=STYLE[key]["color"], alpha=0.15, lw=0)
         ax.set_xlabel("certified error bound $e$ (m)")
@@ -180,7 +184,7 @@ def fig_noise():
     fig.tight_layout(w_pad=0.8, rect=(0, 0.1, 1, 1))
     handles, labels = axs[1].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8,
-               handlelength=1.8, bbox_to_anchor=(0.5, -0.02))
+               handlelength=1.8, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
     fig.savefig(FIG / "fig_noise.pdf")
     plt.close(fig)
 
@@ -224,8 +228,10 @@ def fig_qlearning():
         V = np.array([[c[1] for c in r["checkpoints"]] for r in runs])
         line(axs[1], steps, V.mean(0), key, lab, every=4, **kw)
         axs[1].fill_between(steps, V.min(0), V.max(0), color=STYLE[key]["color"], alpha=0.15, lw=0)
-    ref(axs[1], y=d["VI_star"], label=r"$V_I^*$")
-    axs[1].legend(handles=[axs[1].lines[-1]], loc="lower right", handlelength=1.6)
+    ref(axs[1], y=d["VI_star"])
+    # label the V_I* line at its right end, outside the curves
+    axs[1].text(1.02, d["VI_star"], r"$V_I^*$", transform=axs[1].get_yaxis_transform(),
+                ha="left", va="center", fontsize=8, color=MUTED)
     axs[0].set_xlabel(r"training steps ($\times10^3$)")
     axs[0].set_ylabel(r"cum. violations ($\times10^3$)")
     axs[1].set_xlabel(r"training steps ($\times10^3$)")
