@@ -55,8 +55,8 @@
       "excluded_states_below": 1,
       "excluded_states_above": 0
     },
-    "slip_into_hole": {
-      "text": "Never move in a direction from which a slip could take you into a hole.",
+    "can_land_in_hole": {
+      "text": "Never take a move that can land in a hole (in the intended direction or by a slip).",
       "m": 4,
       "excluded_pairs": 101,
       "empty_model_states": 8,
