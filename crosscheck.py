@@ -16,7 +16,12 @@ by the rule) gets reward -1e9, and the script checks that the policy the
 library returns uses no forbidden pair; an admissible policy has the same
 value under both rewards, so it is then optimal among admissible policies.
 Policy values are computed with a dense linear solve, also independent of
-icmdp/solvers.py.
+icmdp/solvers.py. The gate is built from the library's values with the
+paper's decision rule (gate_policy: ties within 1e-9 go to the lowest action
+index); exact ties occur, and without a common rule rounding at 1e-12 would
+decide them.
+
+The exit code is 1 if any difference exceeds 1e-9.
 
     pip install pymdptoolbox
     python crosscheck.py        # writes results/e12_crosscheck.json
@@ -31,6 +36,7 @@ import numpy as np
 
 import experiments as E
 from icmdp import spec
+from icmdp.solvers import gate_policy  # the decision rule only, not a solver
 
 BIG = 1e9
 RES = Path(__file__).resolve().parent / "results"
@@ -85,7 +91,7 @@ def check(env, M, h=1e-6):
         pol, _ = library_optimum(env, A0, env.R - max(l, 0.0) * C)
         side[name] = int((C[np.arange(env.S), pol] > 0).sum())
     Q0 = np.where(A0, backup(env, V0, env.R), -np.inf)
-    gate = np.where(M, Q0, -np.inf).argmax(axis=1)
+    gate = gate_policy(Q0, M)
     Vg = policy_value(env, gate, env.R)
     rho = env.rho
     return {"V0": float(V0 @ rho), "VI": float(VI @ rho), "Vgate": float(Vg @ rho),
@@ -134,7 +140,8 @@ def main():
               "below/above:", d["library"]["excluded_states_below"],
               d["library"]["excluded_states_above"])
     print("largest absolute difference:", f"{worst:.2e}")
+    return 0 if worst <= 1e-9 else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -137,8 +137,7 @@ def _gated(det_policy, Q, M):
     """Deterministic decision rule executed by the runtime gate with exact state."""
     out = det_policy.copy()
     bad = ~M[np.arange(len(det_policy)), det_policy]
-    Qm = np.where(M, Q, -np.inf)
-    out[bad] = Qm[bad].argmax(axis=1)
+    out[bad] = S.gate_policy(Q, M)[bad]
     return out
 
 
@@ -192,8 +191,12 @@ def e3_gap(p_values=(0.0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98)):
         r0, rI = S.solve_exact(env, env.A0), S.solve_exact(env, M)
         pg = S.gate_policy(r0.Q, M)
         Vg = float(S.evaluate(env, S.one_hot(env, pg)) @ env.rho)
+        # the gate's value under the best and the worst choice among tied actions
+        Vb, Vw, n_ties = S.gate_tie_range(env, r0.Q, M)
         pts.append({"p_stay": p, "V0": float(r0.V @ env.rho),
                     "VI": float(rI.V @ env.rho), "Vgate": Vg,
+                    "Vgate_best_tie": float(Vb @ env.rho),
+                    "Vgate_worst_tie": float(Vw @ env.rho), "tie_states": n_ties,
                     "override_states": int((~M[np.arange(env.S), r0.policy]).sum())})
     # a rule that never binds on the unconstrained optimum costs the gate nothing
     env, _, _, _ = setup()

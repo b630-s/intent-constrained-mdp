@@ -65,6 +65,19 @@ check((rI.V - Vg).max() <= gate_bound,
       f"runtime gate: largest state loss {(rI.V - Vg).max():.3f} <= {gate_bound:.1f}")
 check((rI.V <= r0.Q[np.arange(env.S), pg] + 1e-9).all(),
       "runtime gate, proof step: V_I*(s) <= Q0*(s, a_gate) in every state")
+# Ties: the gate's choice must not depend on rounding in the values, and the
+# theorem holds for every choice among tied actions.
+rng = np.random.default_rng(0)
+noisy = r0.Q + rng.uniform(-1e-12, 1e-12, r0.Q.shape)
+check((S.gate_policy(noisy, M) == pg).all(),
+      "runtime gate, ties: perturbing the values by 1e-12 does not change any choice")
+Vb, Vw, n_ties = S.gate_tie_range(env, r0.Q, M)
+check((Vw <= Vg + 1e-9).all() and (Vg <= Vb + 1e-9).all() and (Vb <= rI.V + 1e-9).all(),
+      f"runtime gate, ties: worst <= lowest-index <= best tie choice <= V_I* in every "
+      f"state ({n_ties} states with ties)")
+check((rI.V - Vw).max() <= gate_bound,
+      f"runtime gate, worst tie choice: largest state loss {(rI.V - Vw).max():.3f} "
+      f"<= {gate_bound:.1f}")
 for p in (0.0, 0.5, 0.98):
     env_p, _, M_p, _ = E.setup(p_stay=p)
     a, b = S.solve_exact(env_p, env_p.A0), S.solve_exact(env_p, M_p)
@@ -136,6 +149,12 @@ good = Proposal(0, r0.policy, r0.Q)
 a, adm, why = gate(ver, good, rc, ws, ld, s_ex)
 check(why == "repair" and a in adm and M[s_ex, a], "gate: excluded proposal is repaired "
       "to an admissible action")
+agree = True
+for s in np.nonzero(~M[np.arange(env.S), r0.policy])[0]:
+    rc_, wc_, ld_ = env.states[s]
+    a_, _, _ = gate(ver, good, rc_, frozenset([wc_]), ld_, int(s))
+    agree &= a_ == pg[s]
+check(agree, "gate: every repair equals the runtime-only gate's choice, ties included")
 nan_q = r0.Q.copy(); nan_q[s_ex, :] = np.nan
 cases = {"missing proposal": None,
          "proposal without values": Proposal(0, r0.policy, None),

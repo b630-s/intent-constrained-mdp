@@ -36,9 +36,17 @@ rule changes. This repository contains:
 
 ## Setup
 
-Python 3.10 or later.
+Python 3.10 to 3.13 (the supplied results used 3.12). Install the pinned
+versions in a fresh virtual environment:
 
+    python -m venv .venv
+    .venv\Scripts\activate          # Windows; Linux or macOS: source .venv/bin/activate
     pip install -r requirements.txt
+
+`requirements.txt` pins the versions that produced the results. On every
+push, GitHub Actions installs them in a fresh environment on Linux and
+Windows and runs `check_theory.py` and `crosscheck.py`
+(`.github/workflows/checks.yml`).
 
 ## Reproducing the results
 
@@ -66,7 +74,7 @@ Windows 11.
 |---|---|---|
 | E1 | Unconstrained, penalized, zero-budget CMDP, runtime-only gate, and ICMDP policies on the warehouse task | `e1_baselines.json` |
 | E2 | Penalty sweep and the exact critical penalty | `e2_penalty.json`, `fig_penalty.pdf` |
-| E3 | Loss of the runtime-only gate as the worker becomes more stationary | `e3_gap.json`, `fig_gap.pdf` |
+| E3 | Loss of the runtime-only gate as the worker becomes more stationary, with its value under the best and the worst choice among tied actions | `e3_gap.json`, `fig_gap.pdf` |
 | E4 | Warm-started versus cold replanning after a large and a small tightening and a loosening | `e4_updates.json` |
 | E5 | Perception noise: point-estimate gate, robust gate, robust planning | `e5_noise.json`, `fig_noise.pdf` |
 | E6 | Validation and static checks on single instructions and combinations | `e6_static.json` |
@@ -81,13 +89,15 @@ Windows 11.
 
     python check_theory.py       # exit code = number of failed checks
 
-`check_theory.py` runs 34 checks on the warehouse instance, state by state
+`check_theory.py` runs 37 checks on the warehouse instance, state by state
 rather than only from the start distribution, and prints one OK or FAIL
 line per check. It covers the formal statements (the critical penalty and
 its worst case, the zero-budget CMDP and full-support policies, the
-runtime-only gate's bound, the static order and monotonicity, warm-started
+runtime-only gate's bound, also for the worst choice among tied actions,
+the static order and monotonicity, warm-started
 value iteration with the one-sided bound, stale repair, soundness of the
-static checks) and the gate's contract: repair of an excluded proposal; the
+static checks) and the gate's contract: repair of an excluded proposal, by
+the same tie rule as the runtime-only gate and unaffected by rounding; the
 fallback for a missing proposal, an out-of-range action, missing or
 non-finite action values, and a condition over a missing field, also when
 the admissible set for that state is already cached; and correct robust
@@ -95,13 +105,26 @@ gating across a rule replacement with short-lived version objects.
 
 `python crosscheck.py` (E12) recomputes the exact optima, critical penalties,
 and gate values of both domains with pymdptoolbox, independently of
-`icmdp/solvers.py`; they agree to within 5e-12. The FrozenLake model can be
+`icmdp/solvers.py`, and exits with code 1 if any value differs by more than
+1e-9; they agree to within 5e-12. The FrozenLake model can be
 compared with Gymnasium's transition table, if Gymnasium is installed:
 
     python -c "from icmdp.frozenlake import FrozenLake, check_against_gymnasium; print(check_against_gymnasium(FrozenLake()))"
 
 which prints the largest difference in transition probabilities and
 expected rewards (about 1e-16 for Gymnasium 1.2).
+
+## Ties
+
+Greedy choices (the planner's policy, the runtime-only gate, and the gate's
+repair) take the best admissible action and break ties, within 1e-9, by the
+lowest action index (`icmdp/solvers.py`, `TIE_TOL`). Exact ties occur: in 48
+warehouse states several admissible actions share the best unconstrained
+value. The planner's value does not depend on the choice, but the runtime-only
+gate's does. With the lowest index it is 5.26, the best possible here; the
+worst choice gives 1.45 (E3 records both for every setting). Without a fixed
+rule, rounding at 1e-12 decides the ties, and two solvers that agree on every
+optimum can report different gate values.
 
 ## The warehouse model
 

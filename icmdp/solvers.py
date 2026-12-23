@@ -13,6 +13,26 @@ from scipy.optimize import linprog
 
 NEG = -np.inf
 
+# Ties. Actions whose value is within TIE_TOL of the best admissible value
+# count as tied, and the lowest action index among them is chosen. Exact ties
+# occur in the models (e.g. 48 warehouse states for the runtime-only gate), so
+# without a tolerance the choice would depend on rounding in the values and
+# differ between solvers that agree to 1e-12.
+TIE_TOL = 1e-9
+
+
+def tie_sets(Q, mask, tol=TIE_TOL):
+    """S x A boolean array: the admissible actions within tol of the best
+    admissible value in each state."""
+    Qm = np.where(mask, Q, NEG)
+    best = Qm.max(axis=1, keepdims=True)
+    return mask & (Qm >= best - tol)
+
+
+def greedy(Q, mask, tol=TIE_TOL):
+    """Best admissible action per state; ties go to the lowest index."""
+    return tie_sets(Q, mask, tol).argmax(axis=1)
+
 
 def backup(env, V, R=None):
     """Q(s,a) = R(s,a) + gamma * sum_s' P(s'|s,a) V(s') for all pairs."""
@@ -60,7 +80,7 @@ def value_iteration(env, mask, V0=None, eps=1e-6, R=None, max_iter=100_000,
     secs = time.perf_counter() - t0
     Q = backup(env, V, R)
     Q[~env.A0] = NEG
-    policy = np.where(mask, Q, NEG).argmax(axis=1)
+    policy = greedy(Q, mask)
     return VIResult(V, Q, policy, k, secs, trace)
 
 
@@ -90,10 +110,21 @@ def evaluate(env, pi, r=None):
 
 
 def gate_policy(Q_proposal, mask):
-    """Runtime-only gate: best admissible action by the
-    proposal's action values."""
-    Qm = np.where(mask, Q_proposal, NEG)
-    return Qm.argmax(axis=1)
+    """Runtime-only gate: best admissible action by the proposal's action
+    values, ties to the lowest index (TIE_TOL)."""
+    return greedy(Q_proposal, mask)
+
+
+def gate_tie_range(env, Q_proposal, mask):
+    """Value of the runtime-only gate under the best and under the worst
+    choice among tied actions, as two value vectors, and the number of states
+    with a tie. Choosing among the tied actions is itself an MDP restricted
+    to the tie sets, so both extremes are exact optima (the worst one under
+    reward -R)."""
+    T = tie_sets(Q_proposal, mask)
+    best = solve_exact(env, T).V
+    worst = -solve_exact(env, T, R=-env.R).V
+    return best, worst, int((T.sum(axis=1) > 1).sum())
 
 
 def cmdp_lp(env, cost, budget=0.0, avail=None):

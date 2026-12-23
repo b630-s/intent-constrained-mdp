@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .solvers import TIE_TOL
 from .warehouse import ACTIONS
 
 
@@ -123,7 +124,10 @@ class Gate:
             return None, adm, "fallback_invalid"
         if mu in adm:
             return mu, adm, "pass"
-        return int(adm[int(np.argmax(q))]), adm, "repair"
+        # best repair score; ties (TIE_TOL) to the lowest action index, as in
+        # solvers.gate_policy (adm is sorted)
+        i = int(np.flatnonzero(q >= q.max() - TIE_TOL)[0])
+        return int(adm[i]), adm, "repair"
 
 
 def _proposed_action(proposal, s_hat, n_actions):
